@@ -1,6 +1,6 @@
 ---
 name: syncfusion-blazor-datagrid
-description: Implements the Syncfusion Blazor DataGrid (SfGrid) for efficient tabular operations such as sorting, filtering, paging, grouping, editing, aggregates, virtualization, lazy‑load grouping, and row or column spanning. Use this skill when building data‑grid workflows in Blazor Server, WebAssembly, Web App, or MAUI applications. Supports Excel/PDF export, virtual or infinite scrolling, customizable templates, and grid state persistence for consistent and optimized data‑grid behavior.
+description: Implements the Syncfusion Blazor DataGrid (SfGrid) for efficient tabular operations such as sorting, filtering (including Query Builder advanced filtering), paging, grouping, editing, aggregates, virtualization, lazy‑load grouping, and row or column spanning. Use this skill when building data‑grid workflows in Blazor Server, WebAssembly, Web App, or MAUI applications, including event-driven (server) data binding through the OnDataLoad event. Supports Excel/PDF export, virtual or infinite scrolling, customizable templates, and grid state persistence for consistent and optimized data‑grid behavior.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -20,8 +20,10 @@ The Syncfusion Blazor DataGrid (`SfGrid<TValue>`) is a high-performance, feature
 Use this skill when you need to:
 - Set up and configure a DataGrid in Blazor Server, WebAssembly, Web App, or MAUI
 - Bind local or remote data (OData, HTTP, SfDataManager)
+- Load data through code with event-driven (server) data binding: `OnDataLoad`, `DataRequest`, `GridLoadEventArgs`
 - Configure columns (type, format, template, frozen, reorder, resize, chooser)
 - Implement sorting, filtering (FilterBar/Menu/Excel/CheckBox), searching, or Find and Highlight
+- Build AND/OR filter expressions with nested groups in the Advanced Filter (Query Builder) dialog: `AllowAdvancedFiltering`, `AdvancedFilterRule`
 - Enable grouping with lazy load or caption templates
 - Configure paging with custom templates or SfPager
 - Set up virtual scrolling, infinite scrolling for large datasets
@@ -38,6 +40,7 @@ Use this skill when you need to:
 - Manage state persistence (EnablePersistence)
 - Customize styling and appearance
 - Enable adaptive UI for mobile/responsive layouts
+- Make the grid accessible (ARIA, accessible name, axe-core findings) and configure keyboard navigation: default shortcuts, `GridKeySettings`, custom `KeyboardShortcuts`
 
 # 🔒 Mandatory Key Rules
 
@@ -212,6 +215,9 @@ If unsure:
 📄 **Read:** [references/data-binding.md](references/data-binding.md)
 - Local (List, ExpandoObject, DynamicObject, DataTable, ObservableCollection)
 
+📄 **Read:** [references/event-driven-data-binding.md](references/event-driven-data-binding.md)
+- Event-driven (server) data binding with `OnDataLoad`: `DataRequest` (Skip/Take/Sort/Filter/Search/Group/Aggregates), `Result`/`Count`/`AggregatesResult`, aggregate key format, `DataUtil.Group` for grouping, virtual scrolling blocks, lazy-load grouping (captions with `isLazyLoad`, expand requests), CRUD with `RowUpdating`/`RowDeleting`/`OnBatchSave`, EF Core and REST API patterns, troubleshooting
+
 ### Connecting to Adaptors (Remote Data)
 📄 **Read:** [references/odatav4-adaptor.md](references/odatav4-adaptor.md)
 - OData V4 service setup, ODataConventionModelBuilder, [EnableQuery], automatic $filter/$orderby/$skip/$top, CRUD with PATCH/DELETE
@@ -232,6 +238,9 @@ If unsure:
 📄 **Read:** [references/columns.md](references/columns.md)
 - ColumnType, Format, TextAlign, frozen, reorder, resize, chooser, stacked headers, column menu, foreign key
 
+📄 **Read:** [references/column-resizing.md](references/column-resizing.md)
+- AllowResizing, MinWidth/MaxWidth, AutoFit and AutoFitColumnsAsync, resizing modes (`GridResizeSettings Mode="ResizeMode.Auto"` to fill the grid width; documented but not in packages up to 35.2.17), OnResizeStart/ResizeStopped with `ResizeArgs`
+
 📄 **Read:** [references/cell.md](references/cell.md)
 - QueryCellInfo, CustomAttributes, ClipMode, GridLines, tooltips
 
@@ -240,7 +249,10 @@ If unsure:
 - AllowSorting, multi-sort, SortColumnAsync, ClearSortingAsync
 
 📄 **Read:** [references/filtering.md](references/filtering.md)
-- AllowFiltering, FilterType (FilterBar/Menu/Excel/CheckBox), operators, FilterByColumnAsync
+- AllowFiltering, FilterType (FilterBar/Menu/Excel/CheckBox), operators, FilterByColumnAsync, `EnableTemporalValidation` (block invalid dates in Menu/Excel dialogs, 35.2.12+)
+
+📄 **Read:** [references/advanced-filtering.md](references/advanced-filtering.md)
+- Advanced Filter (Query Builder) dialog, 35.2.17+: `AllowAdvancedFiltering`, `"Filter"` toolbar item, `GridAdvancedFilterSettings.InitialRule`, `AdvancedFilterRule` (groups, `Condition`, `IsRuleNegated`, `IsLocked`), operators and value conversion, `AdvancedFilterOpen`/`AdvancedFiltering`/`AdvancedFiltered`, `OpenAdvancedFilterDialogAsync`/`ApplyAdvancedFilterAsync`/`ClearAdvancedFilterAsync`, combining with column filters, `OnDataLoad` request shape and `in`/`between` expansion, persistence, troubleshooting
 
 📄 **Read:** [references/searching.md](references/searching.md)
 - Toolbar Search, SearchAsync, GridSearchSettings
@@ -261,6 +273,9 @@ If unsure:
 
 📄 **Read:** [references/virtual-scrolling.md](references/virtual-scrolling.md)
 - EnableVirtualization, EnableColumnVirtualization, OverscanCount, limitations
+
+📄 **Read:** [references/dom-virtualization.md](references/dom-virtualization.md)
+- DOM virtualization (limits row elements in the DOM, not data in memory): `EnableDomVirtualization`, `GridDomVirtualizationSettings` (`RowBuffer`, `MaxRenderedRows`), height and row height, detail template. Documented but **not in packages up to 35.2.17**, where it is ignored silently and every row renders
 
 📄 **Read:** [references/infinite-scrolling.md](references/infinite-scrolling.md)
 - EnableInfiniteScrolling, GridInfiniteScrollSettings, cache mode, limitations
@@ -335,6 +350,10 @@ If unsure:
 
 📄 **Read:** [references/adaptive-layout.md](references/adaptive-layout.md)
 - EnableAdaptiveUI, RowRenderingMode, AdaptiveUIMode, mobile-responsive patterns
+
+### Accessibility & Keyboard
+📄 **Read:** [references/accessibility.md](references/accessibility.md)
+- WCAG 2.2 / Section 508 support, rendered ARIA roles and attributes, naming the grid with `aria-label`/`aria-labelledby`, known axe-core findings and fixes, default keyboard shortcuts by area (Windows and Mac), remapping cell movement with `GridKeySettings` (MoveUp/Down/Left/RightCell), custom `KeyboardShortcuts` with `GridCustomKeyboardShortcuts`/`GridKeyboardAction` (documented but **not in packages up to 35.2.17**: build error CS0246), choosing safe custom keys, testing
 
 ## Quick Start
 
@@ -416,9 +435,11 @@ If unsure:
 | Property | Description |
 |---|---|
 | `DataSource` | Bind `IEnumerable<T>` or `DataManagerRequest` |
+| `GridEvents.OnDataLoad` | Event-driven data binding; takes precedence over `DataSource` and `SfDataManager` |
 | `AllowPaging` | Enable paging |
 | `AllowSorting` | Enable sorting |
 | `AllowFiltering` | Enable column filtering |
+| `AllowAdvancedFiltering` | Enable the Advanced Filter (Query Builder) dialog; add `"Filter"` to `Toolbar` (35.2.17+) |
 | `AllowGrouping` | Enable row grouping |
 | `AllowSelection` | Enable row/cell selection |
 | `Height` / `Width` | Fixed dimensions for scrolling |

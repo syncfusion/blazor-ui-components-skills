@@ -377,6 +377,8 @@ Load child rows on demand when a group is expanded (improves performance for lar
 </SfGrid>
 ```
 
+> With event-driven binding (`OnDataLoad`), the handler returns group captions first and the rows of a group when it is expanded. See [event-driven-data-binding.md](event-driven-data-binding.md#lazy-load-grouping-1).
+
 ### Lazy Load + Infinite Scrolling
 
 ```razor

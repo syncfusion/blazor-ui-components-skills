@@ -51,6 +51,8 @@ Use `CustomAdaptor` when:
 - You need to handle aggregates, grouping, or complex business logic during read operations
 - None of the other adaptors (`ODataV4`, `WebApi`, `Url`) fit your architecture
 
+> If you do not need an adaptor class or `<SfDataManager>`, the `OnDataLoad` event gives the same control from a component method. See [event-driven-data-binding.md](event-driven-data-binding.md).
+
 ---
 
 ## DataAdaptor Abstract Class

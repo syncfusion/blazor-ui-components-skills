@@ -9,6 +9,7 @@
 - [Add Header and Footer](#add-header-and-footer)
 - [Apply Theme](#apply-theme)
 - [CSV Export](#csv-export)
+- [CSV Encoding Support](#csv-encoding-support)
 - [Show Spinner During Export](#show-spinner-during-export)
 - [Export Events](#export-events)
 - [Export Grouped Records](#export-grouped-records)
@@ -76,6 +77,7 @@ Pass `ExcelExportProperties` to customize the export:
 | `DataSource` | Custom data source for export |
 | `Query` | Filter rows via Query |
 | `EnableFilter` | Show filter dropdowns in header row |
+| `Encoding` | Custom `System.Text.Encoding` for CSV export (default `Encoding.UTF8`); **CSV only** |
 
 ## Export Current Page Only
 
@@ -178,6 +180,60 @@ var props = new ExcelExportProperties
 };
 await Grid.ExportToCsvAsync(asMemoryStream: false, props);
 ```
+
+## CSV Encoding Support
+
+The Blazor DataGrid supports specifying a custom character encoding when exporting data to CSV. This ensures compatibility with legacy systems or software that does not default to UTF-8.
+
+- Add `@using System.Text` to the component to access encoding types.
+- Set the `Encoding` property on `ExcelExportProperties` when calling `ExportToCsvAsync`.
+- Default encoding is **`Encoding.UTF8`**.
+
+**When to use custom encoding:**
+- Exporting data that contains special characters or symbols (e.g., `€`, `¤`, `Ä`)
+- Integrating with legacy systems that require a specific encoding (e.g., `Encoding.Latin1`)
+- Opening CSV files in software that does not default to UTF-8
+
+```razor
+@using Syncfusion.Blazor.Grids
+@using System.Text
+
+<SfGrid ID="Grid" @ref="Grid" DataSource="@GridData" AllowPaging="true"
+        Toolbar="@(new List<string>() { "ExcelExport", "CsvExport" })" AllowExcelExport="true">
+    <GridEvents OnToolbarClick="ToolbarClickHandler" TValue="OrderData"></GridEvents>
+    <GridColumns>
+        <GridColumn Field="OrderID"    HeaderText="Order ID"    TextAlign="TextAlign.Right" Width="120"></GridColumn>
+        <GridColumn Field="CustomerID" HeaderText="Customer ID"                             Width="150"></GridColumn>
+        <GridColumn Field="Freight"    HeaderText="Freight"     TextAlign="TextAlign.Right" Width="120"></GridColumn>
+        <GridColumn Field="OrderDate"  HeaderText="Order Date"  Format="d" Type="ColumnType.Date" Width="160"></GridColumn>
+        <GridColumn Field="ShipCountry" HeaderText="Ship Country"                           Width="150"></GridColumn>
+    </GridColumns>
+</SfGrid>
+
+@code {
+    SfGrid<OrderData>? Grid;
+    List<OrderData>? GridData { get; set; }
+
+    protected override void OnInitialized() => GridData = OrderData.GetAllRecords();
+
+    public async Task ToolbarClickHandler(Syncfusion.Blazor.Navigations.ClickEventArgs args)
+    {
+        if (Grid != null)
+        {
+            if (args.Item.Id == "Grid_excelexport")
+                await Grid.ExportToExcelAsync();
+            else if (args.Item.Id == "Grid_csvexport")
+                // Use Encoding.Latin1 (or any System.Text.Encoding) for legacy system compatibility
+                await Grid.ExportToCsvAsync(new ExcelExportProperties
+                {
+                    Encoding = System.Text.Encoding.UTF8   // replace with e.g. Encoding.Latin1 as needed
+                });
+        }
+    }
+}
+```
+
+> **Note:** The `Encoding` property is part of `ExcelExportProperties` and applies **only to CSV export** (`ExportToCsvAsync`). Excel export always uses its own internal encoding. For supported encoding types, see [Microsoft System.Text.Encoding documentation](https://learn.microsoft.com/en-us/dotnet/api/system.text.encoding).
 
 ## Show Spinner During Export
 

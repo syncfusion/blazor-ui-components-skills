@@ -18,7 +18,7 @@ The clipboard feature allows copying selected rows or cells to the clipboard usi
 
 ## Clipboard — Copy Selected Rows or Cells
 
-Enable selection and focus the grid to use keyboard shortcuts:
+Enable selection and focus the grid to use keyboard shortcuts (all grid shortcuts: [accessibility.md](accessibility.md#default-keyboard-shortcuts)):
 
 | Windows | Mac | Action |
 |---|---|---|

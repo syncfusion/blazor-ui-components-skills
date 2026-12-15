@@ -335,6 +335,73 @@ From `file-operations.md` (lines 390-410):
 }
 ```
 
+#### Move Command (Move Dialog)
+
+The **Move** command relocates the selected files and folders to a destination folder chosen in a **Move** dialog, so you do not have to navigate to the destination as with Cut and Paste. It works on files, folders and multiple selections, from the toolbar and the context menu.
+
+**Flow:** select items → choose **Move** (toolbar or context menu) → pick the destination folder in the dialog → click **Move**.
+
+**Rules:**
+- The **Move** toolbar item appears only when at least one item is selected, and is disabled when the selected items come from different parent folders.
+- The **Move** button is unavailable when the destination is invalid: the item itself, one of its sub folders, or the folder that already contains it. Those folders show as disabled in the tree.
+- The dialog has a **Back** button (up one folder, disabled at root); its header follows the current folder, e.g. "Move {0} item to {1}".
+- Same-name conflicts show a duplicate-name prompt: one conflict "The destination already has a file named X."; several "The destination contains N files with identical names." **Move and rename** and **Skip** apply to all conflicts at once, and the footer has only **Cancel**.
+- If the dialog has no folders to show, it displays "No folders available".
+- With `FileManagerAjaxSettings` the service must support the `move` operation (see Move above). In flat-data mode (`OnRead`) the component checks duplicates itself.
+
+**Configuration:** `Move` is in the default toolbar and file/folder context menus. Add or remove it in `FileManagerToolbarSettings.ToolbarItems` and in `File`/`Folder` of `FileManagerContextMenuSettings`.
+
+```cshtml
+@using Syncfusion.Blazor.FileManager
+
+<SfFileManager TValue="FileManagerDirectoryContent">
+    <FileManagerAjaxSettings Url="https://physical-service.syncfusion.com/api/FileManager/FileOperations"
+                             UploadUrl="https://physical-service.syncfusion.com/api/FileManager/Upload"
+                             DownloadUrl="https://physical-service.syncfusion.com/api/FileManager/Download"
+                             GetImageUrl="https://physical-service.syncfusion.com/api/FileManager/GetImage">
+    </FileManagerAjaxSettings>
+    <FileManagerToolbarSettings ToolbarItems="@Items"></FileManagerToolbarSettings>
+    <FileManagerContextMenuSettings File="@FileItems" Folder="@FolderItems"></FileManagerContextMenuSettings>
+    <FileManagerEvents TValue="FileManagerDirectoryContent" ItemsMoving="OnItemsMoving" ItemsMoved="OnItemsMoved"></FileManagerEvents>
+</SfFileManager>
+
+@code {
+    private List<ToolBarItemModel> Items = new List<ToolBarItemModel>()
+    {
+        new ToolBarItemModel() { Name = "NewFolder" },
+        new ToolBarItemModel() { Name = "Upload" },
+        new ToolBarItemModel() { Name = "Cut" },
+        new ToolBarItemModel() { Name = "Copy" },
+        new ToolBarItemModel() { Name = "Paste" },
+        new ToolBarItemModel() { Name = "Move" },
+        new ToolBarItemModel() { Name = "Delete" },
+        new ToolBarItemModel() { Name = "Download" },
+        new ToolBarItemModel() { Name = "Rename" },
+        new ToolBarItemModel() { Name = "SortBy" },
+        new ToolBarItemModel() { Name = "Refresh" },
+        new ToolBarItemModel() { Name = "Selection" },
+        new ToolBarItemModel() { Name = "View" },
+        new ToolBarItemModel() { Name = "Details" }
+    };
+    public string[] FileItems = new string[] { "Open", "|", "Cut", "Copy", "Move", "|", "Delete", "Download", "Rename", "|", "Details" };
+    public string[] FolderItems = new string[] { "Open", "|", "Cut", "Copy", "Paste", "Move", "|", "Delete", "Rename", "Download", "|", "Details" };
+
+    // Triggers before the move operation starts. Set args.Cancel = true to prevent it.
+    public void OnItemsMoving(ItemsMoveEventArgs<FileManagerDirectoryContent> args)
+    {
+        Console.WriteLine($"Path: {args.Path}, TargetPath: {args.TargetPath}, IsCopy: {args.IsCopy}, Items: {args.Files?.Count}");
+    }
+
+    // Triggers after the move operation completes.
+    public void OnItemsMoved(ItemsMovedEventArgs<FileManagerDirectoryContent> args)
+    {
+        Console.WriteLine($"Items: {args.Files?.Count}");
+    }
+}
+```
+
+**Events:** `ItemsMoving` (cancelable via `args.Cancel`) and `ItemsMoved` also fire for Cut/Copy and Paste and for drag and drop (`IsCopy` is `true` for Copy). `ItemsMoving` arguments: `Cancel`, `Files`, `Path`, `TargetPath` (`null` when no target path is passed), `TargetData`, `IsCopy` (`false` for Move), `RenameFiles`, `Response`. `ItemsMoved` provides `Files`. Details: [events-and-callbacks.md](events-and-callbacks.md#itemsmoving), [customization.md](customization.md).
+
 ### 9. Upload
 
 **Purpose:** Upload files to specified directory

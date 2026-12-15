@@ -111,7 +111,8 @@ All events are provided via the `<TreeGridEvents>` child component. **`TValue` i
 | Event | When it fires | Args Type |
 |---|---|---|
 | `RowDataBound` | As each row is rendered | `RowDataBoundEventArgs<TValue>` |
-| `DetailDataBound` | When detail row template renders | `DetailDataBoundEventArgs<TValue>` |
+| `DetailDataBound` | Declared, but **never raised** by TreeGrid 35.2.17 (see [rows.md](rows.md#detail-template)) | `DetailDataBoundEventArgs<TValue>` |
+| `DetailTemplateExpanding`, `DetailTemplateExpanded`, `DetailTemplateCollapsing`, `DetailTemplateCollapsed` | Before/after a detail row is shown or hidden. **Documented, not in packages up to 35.2.17** (build error CS0246). See [rows.md](rows.md#detail-row-visibility-methods-and-events-documented-not-yet-released) | `DetailTemplateExpandingEventArgs<TValue>` and the matching types |
 | `RowDropping` | Before row drop (drag-and-drop) | `RowDroppingEventArgs<TValue>` |
 | `RowDropped` | After row drop completes | `RowDroppedEventArgs<TValue>` |
 | `Expanding` | Before tree row expands | `RowExpandingEventArgs<TValue>` |

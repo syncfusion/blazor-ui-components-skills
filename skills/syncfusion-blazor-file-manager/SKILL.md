@@ -50,6 +50,7 @@ The **Syncfusion Blazor FileManager** is a comprehensive component for file and 
 ### File Operations
 📄 **Read:** [references/file-operations.md](references/file-operations.md)
 - 11 core operations: Read, Create, Delete, Rename, Search, Details, Copy, Move, Upload, Download, GetImage
+- Move command: Move dialog rules, `Move` toolbar/context menu item, `ItemsMoving`/`ItemsMoved` events and arguments
 - Request/response data structures and parameters
 - Operation examples with code from documentation
 - Public methods: `DownloadFilesAsync(selectedItems)`, `GetSelectedFiles()`

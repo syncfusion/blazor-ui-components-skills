@@ -215,6 +215,7 @@ Before generating **any** code, identify every feature in the request and **read
 ### Rows & Selection
 - **Read:** [references/rows.md](references/rows.md)
   - `RowDataBound`, row/detail template, drag-and-drop, row height, row spanning
+  - Detail template: `object` context, per-row toggle cell, limits (frozen, virtualization), `DetailDataBound` not raised; `DetailTemplateVisibility`, `ExpandDetailTemplateAsync`/`CollapseDetailTemplateAsync` and `DetailTemplate*` events are documented but **not in packages up to 35.2.17**
 - **Read:** [references/selection.md](references/selection.md)
   - Row/cell/both modes, checkbox column, toggle, drag select, programmatic selection, touch
 

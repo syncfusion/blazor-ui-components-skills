@@ -26,7 +26,7 @@ For in-depth coverage of specific column features, see:
 
 - **[Column Headers](column-headers.md)** — HeaderText, HeaderTemplate, stacked headers, text alignment, text wrapping
 - **[Column Template](column-template.md)** — Render custom HTML, images, hyperlinks, charts, and Syncfusion components
-- **[Column Resizing](column-resizing.md)** — Enable resizing, set min/max width, prevent resizing, AutoFit columns
+- **[Column Resizing](column-resizing.md)** — Enable resizing, set min/max width, prevent resizing, AutoFit columns, resizing modes (`Default` / `Auto`)
 - **[Column Reorder](column-reorder.md)** — Drag-and-drop reordering, programmatic column reordering by index or field
 - **[Column Spanning](column-spanning.md)** — AutoSpan modes, merge cells vertically and horizontally
 - **[Column Rendering](column-rendering.md)** — Manual column definition, auto-generation, primary keys, field binding

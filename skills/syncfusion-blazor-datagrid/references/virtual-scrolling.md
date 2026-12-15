@@ -24,6 +24,10 @@ Renders only visible rows as you scroll — ideal for 10,000+ rows:
 </SfGrid>
 ```
 
+> With event-driven binding (`OnDataLoad`), each block of rows arrives as a request with `Skip` and `Take`. See [event-driven-data-binding.md](event-driven-data-binding.md#virtual-scrolling-1).
+
+> Row virtualization limits the records fetched and rendered. DOM virtualization (`EnableDomVirtualization`) only limits row elements in the DOM and keeps all data in memory. See [dom-virtualization.md](dom-virtualization.md); it is not in packages up to 35.2.17.
+
 - `Height` is **required** for row virtualization
 - `PageSize` controls the buffer (default auto-calculated based on viewport)
 - Data is cached during scrolling — no re-fetch unless data changes

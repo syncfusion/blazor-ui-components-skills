@@ -4,20 +4,24 @@
 1. [Enable Filtering](#enable-filtering)
 2. [Filter Types](#filter-types)
 3. [Filter Bar](#filter-bar)
-4. [Filter Menu](#filter-menu)
-5. [Excel-Like Filter](#excel-like-filter)
-6. [Checkbox Filter](#checkbox-filter)
-7. [Filter Operators](#filter-operators)
-8. [WildCard and Like Operator Filter](#wildcard-and-like-operator-filter)
-9. [Filtering with Case Sensitivity](#filtering-with-case-sensitivity)
-10. [Enable Different Filter for a Column](#enable-different-filter-for-a-column)
-11. [Change Default Filter Operator for a Column](#change-default-filter-operator-for-a-column)
-12. [Programmatic Filtering](#programmatic-filtering)
-13. [Get Filtered Records](#get-filtered-records)
-14. [Initial Filter State](#initial-filter-state)
-15. [FilterTemplate (Custom Components)](#filtertemplate-custom-components)
-16. [Filtering Events](#filtering-events)
-17. [Filter Enum Column](#filter-enum-column)
+4. [Operator-Based Filtering in the Filter Bar](#operator-based-filtering-in-the-filter-bar)
+5. [Filter Menu](#filter-menu)
+6. [Excel-Like Filter](#excel-like-filter)
+7. [Checkbox Filter](#checkbox-filter)
+8. [Filter Operators](#filter-operators)
+9. [WildCard and Like Operator Filter](#wildcard-and-like-operator-filter)
+10. [Filtering with Case Sensitivity](#filtering-with-case-sensitivity)
+11. [Validate Date Input in Filter Dialogs](#validate-date-input-in-filter-dialogs)
+12. [Enable Different Filter for a Column](#enable-different-filter-for-a-column)
+13. [Change Default Filter Operator for a Column](#change-default-filter-operator-for-a-column)
+14. [Programmatic Filtering](#programmatic-filtering)
+15. [Get Filtered Records](#get-filtered-records)
+16. [Initial Filter State](#initial-filter-state)
+17. [FilterTemplate (Custom Components)](#filtertemplate-custom-components)
+18. [Filtering Events](#filtering-events)
+19. [Filter Enum Column](#filter-enum-column)
+
+> For AND/OR expressions across columns and nested condition groups in a Query Builder dialog, see [advanced-filtering.md](advanced-filtering.md) (`AllowAdvancedFiltering`, 35.2.17+).
 
 ---
 
@@ -57,6 +61,7 @@ Set `AllowFiltering="true"` on the grid. Set `AllowFiltering="false"` on a `Grid
 
 - `Mode`: `OnEnter` (filter on Enter key) or `Immediate` (filter as you type)
 - `ShowFilterBarStatus`: Shows active filter info in pager
+- `ShowFilterBarOperator`: Shows an operator dropdown in each filter bar cell — see [Operator-Based Filtering](#operator-based-filtering-in-the-filter-bar)
 
 **Custom Filter Bar Template** — Use `FilterTemplate` to replace the default text input (supports `SfDatePicker`, `SfNumericTextBox`, `SfComboBox`, `SfMultiSelect`):
 
@@ -86,6 +91,75 @@ Set `AllowFiltering="true"` on the grid. Set `AllowFiltering="false"` on a `Grid
     <FilterTemplate><span></span></FilterTemplate>
 </GridColumn>
 ```
+
+---
+
+## Operator-Based Filtering in the Filter Bar
+
+Enable the **`ShowFilterBarOperator`** property on `GridFilterSettings` to show an operator dropdown inside each filter bar cell. Users can select a filtering condition appropriate to the column type without typing operator expressions manually.
+
+```razor
+<GridFilterSettings Type="FilterType.FilterBar" ShowFilterBarOperator="true"></GridFilterSettings>
+```
+
+**How it works:**
+- Clicking the filter icon in a filter bar cell opens an operator dropdown.
+- Each cell also shows a **clear filter icon** that is *enabled* when a filter is active on that column and *disabled* otherwise.
+- Input controls are generated per column data type for type-safe filtering.
+
+**Column-type filter controls:**
+
+| Data Type | Filter Control |
+|---|---|
+| String | Text input |
+| Numeric | Numeric input |
+| DateOnly | Date picker |
+| TimeOnly | Time picker |
+| DateTime | DateTime picker |
+| Boolean | Dropdown (True / False) |
+
+**Column-Level `ShowFilterBarOperator`** — Control the operator dropdown visibility per column using the `ShowFilterBarOperator` property on `GridColumn`. This is a nullable boolean (`bool?`) that works together with the grid-level setting:
+
+| Column Value | Grid-Level `true` | Grid-Level `false` |
+|---|---|---|
+| `null` (default) | Inherits — dropdown shown | Inherits — dropdown hidden |
+| `true` | Dropdown shown | Ignored — dropdown still hidden |
+| `false` | Dropdown hidden for this column | Dropdown hidden |
+
+> **Key rule:** When the parent `GridFilterSettings.ShowFilterBarOperator` is `false`, the column-level property is ignored and no dropdown is shown regardless of the column value.
+
+```razor
+<SfGrid DataSource="@GridData" AllowFiltering="true" AllowPaging="true">
+    <GridFilterSettings Type="FilterType.FilterBar" ShowFilterBarOperator="true"></GridFilterSettings>
+    <GridColumns>
+        <GridColumn Field="OrderID"    HeaderText="Order ID"    FilterSettings="@(new FilterSettings { ShowFilterBarOperator = true })"  Width="100"></GridColumn>
+        <GridColumn Field="CustomerID" HeaderText="Customer ID" FilterSettings="@(new FilterSettings { ShowFilterBarOperator = false })" Width="120"></GridColumn>
+        <GridColumn Field="ShipCity"   HeaderText="Ship City"                                                                            Width="100"></GridColumn>
+    </GridColumns>
+</SfGrid>
+```
+
+In this example, `OrderID` shows the operator dropdown, `CustomerID` hides it (overrides the grid-level `true`), and `ShipCity` inherits the grid-level `true` (dropdown shown).
+
+**Full example:**
+
+```razor
+@using Syncfusion.Blazor.Grids
+
+<SfGrid DataSource="@GridData" AllowFiltering="true" AllowPaging="true" Height="273px">
+    <GridPageSettings PageSize="5"></GridPageSettings>
+    <GridFilterSettings Type="FilterType.FilterBar" ShowFilterBarOperator="true"></GridFilterSettings>
+    <GridColumns>
+        <GridColumn Field="OrderID"    HeaderText="Order ID"    TextAlign="TextAlign.Right" Width="100"></GridColumn>
+        <GridColumn Field="CustomerID" HeaderText="Customer ID"                             Width="120"></GridColumn>
+        <GridColumn Field="OrderDate"  HeaderText="Order Date"  Format="d"                  Width="100"></GridColumn>
+        <GridColumn Field="ShipCity"   HeaderText="Ship City"                               Width="100"></GridColumn>
+        <GridColumn Field="IsSelected" HeaderText="Is Selected"                             Width="100"></GridColumn>
+    </GridColumns>
+</SfGrid>
+```
+
+> **Limitation:** `ShowFilterBarOperator` (both grid-level and column-level) is applicable **only** when `FilterType.FilterBar` is used. It has no effect on Menu, Excel, or CheckBox filter types.
 
 ---
 
@@ -224,6 +298,64 @@ Default editors: **String** → `AutoComplete` | **Number** → `NumericTextBox`
 <GridFilterSettings EnableCaseSensitivity="@isCaseSensitive"></GridFilterSettings>
 @code { private bool isCaseSensitive = false; }
 ```
+
+---
+
+## Validate Date Input in Filter Dialogs
+
+Requires Syncfusion.Blazor.Grid **35.2.12 or later**. Older packages do not have the property and fail to build.
+
+Set `EnableTemporalValidation="true"` on `GridFilterSettings` to stop a filter dialog from applying date text it cannot read. The default is `false`: the dialog does not check the text, and its button stays enabled.
+
+```razor
+@using Syncfusion.Blazor.Grids
+
+<SfGrid DataSource="@Orders" AllowFiltering="true" Height="273px">
+    <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Menu" EnableTemporalValidation="true"></GridFilterSettings>
+    <GridColumns>
+        <GridColumn Field=@nameof(OrderData.OrderID) HeaderText="Order ID" Width="100"></GridColumn>
+        <GridColumn Field=@nameof(OrderData.OrderDate) HeaderText="Order Date" Format="d" Type="ColumnType.Date" Width="120"></GridColumn>
+    </GridColumns>
+</SfGrid>
+
+@code {
+    private List<OrderData> Orders = OrderData.GetAllRecords();
+
+    public class OrderData
+    {
+        public int OrderID { get; set; }
+        public DateTime? OrderDate { get; set; }
+
+        public static List<OrderData> GetAllRecords() => Enumerable.Range(1, 9)
+            .Select(i => new OrderData { OrderID = 10247 + i, OrderDate = new DateTime(2026, 1, i) })
+            .ToList();
+    }
+}
+```
+
+**How it works.** The check runs when the date editor fires `change`, usually when the user leaves the field. If the editor holds text but its picker has no date, the dialog does two things:
+
+- It shows "Enter a valid date value" under the editor.
+- It disables its OK or Filter button.
+
+Picking a valid date or clearing the field removes the message and enables the button again. Both dialogs also repeat the check when the button handler runs, so the filter is not applied while the text is invalid.
+
+**Scope** (checked on 35.2.17):
+
+| Case | Validated |
+|---|---|
+| Filter Menu dialog (`FilterType.Menu`) | Yes |
+| Excel custom filter dialog (`FilterType.Excel`, for example **Date Filters** > **Between**) | Yes, each date field separately; OK stays disabled while either field is invalid |
+| Filter bar, checkbox filter, Excel checkbox list | No: these have no date editor |
+| Column types | `Date`, `DateTime` (including `DateTimeOffset`), `DateOnly`, `TimeOnly` |
+| Operators `IsNull`, `IsNotNull` | Not validated: they take no value. The menu also skips `IsEmpty`/`IsNotEmpty` |
+| An empty date field | Not an error |
+
+The switch is grid-wide; there is no per-column setting.
+
+**Localize the message** with the `Grid_InvalidDateFilter` key in your resource file. If no translation is registered, the code falls back to "Enter a valid date value."
+
+**What counts as invalid** depends on the date picker. The grid checks one thing: the field has text, but the picker has no date for it. Text such as `abc` never parses. Whether the picker rejects a nonexistent date such as `2/30/2024`, or a date outside its `Min`/`Max` range, depends on its parsing in the browser; this was not tested.
 
 ---
 

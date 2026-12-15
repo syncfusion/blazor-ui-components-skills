@@ -6,6 +6,8 @@
 3. [Custom DataAdaptor](#custom-dataadaptor)
 4. [Special Data Types](#special-data-types)
 
+> To load data through code instead of `DataSource` or an adaptor, handle the `OnDataLoad` event. See [event-driven-data-binding.md](event-driven-data-binding.md).
+
 ---
 
 ## Local Data

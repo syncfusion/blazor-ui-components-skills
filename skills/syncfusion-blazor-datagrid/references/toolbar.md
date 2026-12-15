@@ -46,6 +46,7 @@ Pass a `List<string>` to the `Toolbar` property:
 | `"CsvExport"` | Export to CSV |
 | `"PdfExport"` | Export to PDF |
 | `"ColumnChooser"` | Open column chooser |
+| `"Filter"` | Open the Advanced Filter dialog; rendered only when `AllowAdvancedFiltering="true"` (see [advanced-filtering.md](advanced-filtering.md)) |
 | `"Expand"` | Expand all groups |
 | `"Collapse"` | Collapse all groups |
 

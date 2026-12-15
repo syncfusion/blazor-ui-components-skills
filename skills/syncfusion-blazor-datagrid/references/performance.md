@@ -53,6 +53,8 @@ Render only viewport-visible rows; rest are virtual:
 - `PageSize` acts as buffer
 - See `virtual-scrolling.md` for full options
 
+DOM virtualization (`EnableDomVirtualization`) is a separate, rendering-only option for in-memory data. It is documented but not in packages up to 35.2.17, where it is ignored and every row renders. See [dom-virtualization.md](dom-virtualization.md).
+
 ## Strategy 3: Infinite Scrolling
 
 Load data blocks on demand as user scrolls:

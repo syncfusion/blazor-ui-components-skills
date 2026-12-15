@@ -142,7 +142,7 @@ Replace the entire row rendering with custom markup. **CRITICAL:** Use `<RowTemp
 
 ## Detail Template
 
-Expandable panel that appears below a row when the detail icon is clicked. **CRITICAL:** Place inside `<TreeGridTemplates>`:
+A detail row under each record. In 35.2.17 every visible record shows its detail row by default, and the first-column toggle cell hides or shows it. Behaviour, limitations and the documented-but-unreleased `DetailTemplateVisibility`, `ExpandDetailTemplateAsync`/`CollapseDetailTemplateAsync` and `DetailTemplate*` events: see [rows.md](rows.md#detail-template). **CRITICAL:** Place inside `<TreeGridTemplates>`:
 
 ```razor
 <SfTreeGrid DataSource="@TreeData" IdMapping="TaskId" ParentIdMapping="ParentId" TreeColumnIndex="1">
@@ -178,6 +178,7 @@ Expandable panel that appears below a row when the detail icon is clicked. **CRI
 
 > ⚠️ **Common Errors:**
 > - ❌ DetailTemplate outside `<TreeGridTemplates>` → context undefined
+> - ❌ `<DetailTemplate Context="item">` with `@item.Name` → `CS1061`: the context is `object` in 35.2.17; cast it
 > - ❌ Invalid DateTime values like `new DateTime(2026, 3, 32)` → ArgumentOutOfRangeException
 > - ✅ Use narrative text format for better readability
 > - ✅ Always validate date ranges (Jan-31, Feb-28/29, Mar-31, etc.)

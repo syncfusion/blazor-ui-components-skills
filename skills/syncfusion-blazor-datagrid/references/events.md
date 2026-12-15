@@ -106,6 +106,12 @@ All events are configured inside a single `<GridEvents>` component with `TValue`
 | `OnDataBound` | `BeforeDataBoundArgs<T>` | Fires just before data is bound; cancel or modify |
 | `Destroyed` | `object` | Fires when the grid is destroyed |
 
+## Data Request Events
+
+| Event | Args | Cancelable | Description |
+|---|---|---|---|
+| `OnDataLoad` | `GridLoadEventArgs<T>` | ❌ | Fires whenever the grid needs data (initial load, paging, sorting, filtering, searching, grouping, lazy-load group expand, aggregates, virtual scrolling, refresh, after a save). Read `args.Request` (`DataRequest`) and set `args.Result`, `args.Count` and `args.AggregatesResult`. When it has a handler, the grid ignores `DataSource` and `<SfDataManager>`. See [event-driven-data-binding.md](event-driven-data-binding.md). |
+
 ## Action Events
 
 | Event | Args | Cancelable | Description |
@@ -197,6 +203,11 @@ void OnActionBegin(ActionEventArgs<Order> args)
 | `Filtered` | ❌ | After filter applied |
 | `FilterDialogOpening` | ✅ | Before filter dialog opens |
 | `FilterDialogOpened` | ❌ | After filter dialog opens |
+| `AdvancedFilterOpen` | ✅ | Before the Advanced Filter (Query Builder) dialog opens (`AdvancedFilterOpenEventArgs`) |
+| `AdvancedFiltering` | ✅ | Before an advanced rule is applied or cleared; `IsClear` tells which (`AdvancedFilteringEventArgs`) |
+| `AdvancedFiltered` | ❌ | After an advanced rule is applied or cleared; `Filter` is `null` after a clear (`AdvancedFilteredEventArgs`) |
+
+`Filtering` and `Filtered` do not fire for advanced filter operations. See [advanced-filtering.md](advanced-filtering.md#events).
 
 ## Grouping Events
 

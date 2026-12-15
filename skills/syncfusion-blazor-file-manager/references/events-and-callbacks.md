@@ -216,13 +216,16 @@ All events are bound using the `FileManagerEvents` component with the `TValue` g
 
 ### ItemsMoving
 
-**Trigger:** Before items are copied or moved
+**Trigger:** Before the move operation starts. Fires for the **Move** command (Move dialog), Cut/Copy and Paste, and drag and drop, so a handler cannot tell the Move dialog from Cut and Paste. See [file-operations.md](file-operations.md#move-command-move-dialog).
 
 **Arguments:**
-- `Path` (string) - Source path
-- `TargetPath` (string) - Destination path
+- `Path` (string) - Current folder path
+- `TargetPath` (string) - Destination folder path; `null` when no target path is passed for the operation
+- `TargetData` (FileManagerDirectoryContent) - Details of the destination folder
 - `IsCopy` (bool) - True if copy, false if move
 - `Files` (List<FileManagerDirectoryContent>) - Items being moved
+- `RenameFiles` (string[]) - Names of items to rename when the destination has same-name items
+- `Response` - Response of the file operation
 - `Cancel` (bool) - Set to true to prevent operation
 
 **Example: Destination validation**
@@ -242,9 +245,9 @@ All events are bound using the `FileManagerEvents` component with the `TValue` g
 
 ### ItemsMoved
 
-**Trigger:** After items are copied or moved successfully
+**Trigger:** After the move operation completes (Move command, Paste, drag and drop)
 
-**Arguments:** Response with operation details
+**Arguments:** `Files` - details of the moved items (see the API reference for the complete list)
 
 ## UI Interaction Events
 

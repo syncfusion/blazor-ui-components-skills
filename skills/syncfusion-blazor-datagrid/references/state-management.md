@@ -41,6 +41,7 @@ Persists grid settings (paging, sorting, filtering, grouping, column visibility)
 | **FilterSettings** | All properties | None |
 | **SearchSettings** | All properties | None |
 | **SortSettings** | All properties | None |
+| **Advanced filter** | Active `AdvancedFilterRule`, saved under `advancedFilterRule` (see [advanced-filtering.md](advanced-filtering.md#state-persistence)) | None |
 
 > Data source must be reloaded on page refresh — only configuration is persisted.
 

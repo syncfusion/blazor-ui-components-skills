@@ -330,42 +330,137 @@ Row template feature is not compatible with all the features which are available
 
 ## Detail Template
 
-The detail template provides additional information about a particular row. By expanding the parent row, the child rows are expanded along with their detail template. The `DetailTemplate` property accepts either the template string or HTML elements.
+The detail template renders a detail row under each record with extra information about it. Place `DetailTemplate` inside `<TreeGridTemplates>`.
 
 ```razor
-<SfTreeGrid DataSource="@TreeData" TValue="TaskItem"
-            IdMapping="TaskId" ParentIdMapping="ParentId" TreeColumnIndex="1">
+@using Syncfusion.Blazor.TreeGrid
+
+<SfTreeGrid TValue="Employee" DataSource="@TreeData" IdMapping="EmployeeID" ParentIdMapping="ParentId" TreeColumnIndex="0">
     <TreeGridTemplates>
         <DetailTemplate>
             @{
-                var task = context as TaskItem;
+                var employee = context as Employee;
             }
-            <div style="padding:12px; background:#f9f9f9">
-                <h4>@task.TaskName — Details</h4>
-                <p><strong>Description:</strong> @task.Description</p>
-                <p><strong>Assigned To:</strong> @task.AssignedTo</p>
-                <p><strong>Notes:</strong> @task.Notes</p>
+            <div class="detail-body" style="padding:8px">
+                <b>@employee.Name</b> works as <b>@employee.Designation</b> in @employee.Country.
+                <div>Contact: @employee.Contact</div>
             </div>
         </DetailTemplate>
     </TreeGridTemplates>
     <TreeGridColumns>
-        <TreeGridColumn Field="TaskId"   HeaderText="ID"        Width="80" />
-        <TreeGridColumn Field="TaskName" HeaderText="Task Name" Width="220" />
-        <TreeGridColumn Field="Priority" HeaderText="Priority"  Width="120" />
+        <TreeGridColumn Field="Name" HeaderText="Name" Width="200" />
+        <TreeGridColumn Field="Designation" HeaderText="Designation" Width="200" />
     </TreeGridColumns>
 </SfTreeGrid>
 
 @code {
-    public IEnumerable<Employee> TreeData { get; set; }
+    private List<Employee> TreeData = Employee.GetTemplateData();
 
-    protected override void OnInitialized()
+    public class Employee
     {
-        this.TreeData = Employee.GetTemplateData();
+        public int EmployeeID { get; set; }
+        public int? ParentId { get; set; }
+        public string Name { get; set; }
+        public string Designation { get; set; }
+        public string Country { get; set; }
+        public string Contact { get; set; }
+
+        public static List<Employee> GetTemplateData() => new()
+        {
+            new() { EmployeeID = 1, Name = "Robert King", Designation = "Chief Executive Officer", Country = "USA", Contact = "(206) 555-9857" },
+            new() { EmployeeID = 2, ParentId = 1, Name = "David William", Designation = "Vice President", Country = "USA", Contact = "(206) 555-3412" },
+            new() { EmployeeID = 3, ParentId = 2, Name = "Nancy Davolio", Designation = "Marketing Executive", Country = "USA", Contact = "(206) 555-8122" },
+            new() { EmployeeID = 4, Name = "Anne Dodsworth", Designation = "Sales Manager", Country = "USA", Contact = "(206) 555-1189" },
+            new() { EmployeeID = 5, ParentId = 4, Name = "Michael Suyama", Designation = "Sales Representative", Country = "UK", Contact = "(71) 555-7773" },
+        };
     }
 }
 ```
 
-> **Note:** `DetailTemplate` must be wrapped in `<TreeGridTemplates>`. A detail expand icon appears in the leftmost column automatically. By expanding the parent row, child rows expand along with their detail template. Context is cast to the model class: `context as Employee`.
+### Behaviour in released packages (checked on 35.2.17)
+
+- **The context is `object`.** `DetailTemplate` is a `RenderFragment<object>`, so cast it: `context as Employee`. A typed form such as `<DetailTemplate Context="item">` with `@item.Name` fails to build with `CS1061: 'object' does not contain a definition for 'Name'`.
+- **Every visible record shows its detail row by default.** That includes parents and children at any depth.
+- **Each row has a toggle cell in the first column** (`td.e-detailrowcollapse` / `td.e-detailrowexpand`). Clicking it hides or shows that record's detail row only. The record's children stay expanded or collapsed as they were.
+- **Collapsing a parent hides its descendants and their detail rows.** Expanding the parent brings them back.
+- **`EnableCollapseAll="true"`:** the collapsed root records in the test showed no detail row on first load; both had children.
+- **`DetailDataBound` is never raised.** The event exists on `TreeGridEvents`, but no TreeGrid 35.2.17 code calls it. To prepare data for a detail row, do it in the template or before binding.
+- **There are no public methods or events for detail rows** in 35.2.17. No method shows or hides a detail row in code, and no event reports a change.
+- **Not supported with a detail template:** `FrozenColumns`, `IsFrozen` columns, `FrozenRows` and `EnableVirtualization`. The TreeGrid reports each combination through `OnActionFailure`, with "Frozen Columns and Frozen Rows not supported in detail Template" or "Virtual scrolling is not compatible with the detail template."
+
+### Detail-row visibility, methods and events (documented, not yet released)
+
+> **Availability:** The APIs in this section are in the Syncfusion docs (grid-sdk-docs PR #680) but **not in any published Syncfusion.Blazor.TreeGrid package up to 35.2.17**. Check that your package has them before you use them.
+>
+> | API | What happens on 35.2.17 |
+> |---|---|
+> | `DetailTemplateVisibility="DetailTemplateVisibility.None"` | **Builds and is silently ignored.** `SfTreeGrid` captures unknown attributes, so the value is treated as text and copied into the markup. All detail rows still show. |
+> | `ExpandDetailTemplateAsync`, `CollapseDetailTemplateAsync` | Build error `CS1061` |
+> | `DetailTemplateExpanding`/`Expanded`/`Collapsing`/`Collapsed` handlers | Build error `CS0246` on the `DetailTemplate...EventArgs<T>` types |
+> | `<DetailTemplate Context="item">` with typed members | Build error `CS1061`. The docs imply a typed context; 35.2.17 passes `object`. |
+>
+> Because the visibility property fails silently, test it: with `DetailTemplateVisibility.None`, the grid must render no `tr.e-detailrow` on first load.
+
+**`DetailTemplateVisibility`** sets which records show a detail row by default. The documented default is `All`.
+
+| Value | Records that show a detail row by default |
+|---|---|
+| `All` | Every record |
+| `Parent` | Root-level records |
+| `Child` | Non-root records at any depth |
+| `None` | None |
+
+The docs give these rules:
+
+- Visibility is separate from tree expansion. A collapsed ancestor still hides its descendants and their detail rows.
+- With `EnableCollapseAll` and `All`, collapsed records with children show no detail row, and leaf records can.
+- A call to `ExpandDetailTemplateAsync(record)` or `CollapseDetailTemplateAsync(record)` overrides the policy for that record. Changing `DetailTemplateVisibility` or replacing the data source clears these overrides.
+- The methods change only the detail row, not tree expansion. They do nothing when the record has no row in the current view, such as another page or outside the virtual window.
+- The docs describe the row toggle as an eye icon shown on hover. In 35.2.17 it is the first-column toggle cell.
+- There is no `ToggleDetailTemplateAsync` and no `IsDetailTemplateExpanded` query. Track the state in your component and update it from the events.
+
+**Events**, documented on `TreeGridEvents`; each argument's `Data` is the original record:
+
+| Event | When | Cancel |
+|---|---|---|
+| `DetailTemplateExpanding` | Before a detail row is shown | `args.Cancel = true` stops it; `DetailTemplateExpanded` is then not raised |
+| `DetailTemplateExpanded` | After it is shown | No |
+| `DetailTemplateCollapsing` | Before a detail row is hidden | `args.Cancel = true` stops it |
+| `DetailTemplateCollapsed` | After it is hidden | No |
+
+The events fire only when the requested state differs from the current one.
+
+A sketch based on the docs; it does not build on 35.2.17:
+
+```razor
+<SfTreeGrid @ref="TreeGrid" TValue="Employee" DataSource="@TreeData"
+            IdMapping="EmployeeID" ParentIdMapping="ParentId"
+            DetailTemplateVisibility="DetailTemplateVisibility.None">
+    <TreeGridEvents TValue="Employee" DetailTemplateExpanding="OnExpanding" />
+    <TreeGridTemplates>
+        <DetailTemplate>
+            <div>@((context as Employee).Name) - @((context as Employee).Designation)</div>
+        </DetailTemplate>
+    </TreeGridTemplates>
+    <TreeGridColumns>
+        <TreeGridColumn Field="Name" HeaderText="Name" />
+    </TreeGridColumns>
+</SfTreeGrid>
+
+<button @onclick="() => TreeGrid.ExpandDetailTemplateAsync(TreeData[0])">Show details</button>
+<button @onclick="() => TreeGrid.CollapseDetailTemplateAsync(TreeData[0])">Hide details</button>
+
+@code {
+    private SfTreeGrid<Employee> TreeGrid;
+    private List<Employee> TreeData = Employee.GetTemplateData();
+
+    private void OnExpanding(DetailTemplateExpandingEventArgs<Employee> args)
+    {
+        // Example rule: no detail row for records without a contact number.
+        args.Cancel = string.IsNullOrEmpty(args.Data.Contact);
+    }
+}
+```
 
 ---
 
