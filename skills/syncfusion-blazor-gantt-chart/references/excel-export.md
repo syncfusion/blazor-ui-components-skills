@@ -1,4 +1,4 @@
-﻿# Excel Export
+# Excel Export
 
 ## Table of Contents
 - [When to Read](#when-to-read)
@@ -12,7 +12,7 @@
 - [Export Selected Rows](#export-selected-rows)
 - [Export with Theme](#export-with-theme)
 - [Custom Cell Styling](#custom-cell-styling)
-- [Export Events](#export-events)
+- [Export as MemoryStream](#export-gantt-chart-data-as-a-memorystream)
 - [Best Practices](#best-practices)
 - [Common Scenarios](#common-scenarios)
 - [Troubleshooting](#troubleshooting)
@@ -25,7 +25,6 @@ Use this reference when you need to:
 - Export Gantt task data to `.xlsx` (Excel) or `.csv` format
 - Customize file names, columns, themes, and cell styles
 - Export filtered/selected rows rather than all data
-- Handle export events for pre/post-export logic
 
 ---
 
@@ -46,8 +45,6 @@ Use this reference when you need to:
 - `Footer` — Custom footer rows below the data
 
 ### Events
-- `ExcelExporting` — Triggered before export starts (cancellable via `args.Cancel`)
-- `ExcelExported` — Triggered after export completes
 - `ExcelQueryCellInfo` — Customize individual cell appearance during export
 - `ExcelHeaderQueryCellInfo` — Customize column header cells during export
 
@@ -304,32 +301,164 @@ Use `ExcelQueryCellInfo` to apply per-cell styles during export:
 
 ---
 
-## Export Events
+## Export Gantt Chart Data as a MemoryStream
 
-### ExcelExporting (Before Export)
+A `MemoryStream` is an in-memory representation of a file that allows exported data to be accessed and processed without creating a physical file on disk. When exporting Gantt Chart data as an Excel or CSV memory stream, the generated document is stored in memory and returned as a `MemoryStream` object. This approach is useful for storing the exported document in a database, uploading it to cloud storage, sending it through a web API, attaching it to an email, or performing additional processing before delivering it to an application.
 
-Triggered before export starts — cancel or modify options:
+### Export Excel data as MemoryStream
+
+The [`ExportToExcelStreamAsync`](https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.SfGantt-1.html#Syncfusion_Blazor_Gantt_SfGantt_1_ExportToExcelStreamAsync_Syncfusion_Blazor_Grids_ExcelExportProperties_) method exports Gantt Chart data as an Excel document stream. The method generates the Excel document in memory and returns it as a `MemoryStream` for custom processing, storage, or transmission without a direct browser download.
+
+The following example demonstrates how to export Gantt Chart data to an Excel memory stream using a custom toolbar item.
 
 ```razor
-<SfGantt DataSource="@TaskCollection" AllowExcelExport="true">
-    <GanttEvents ExcelExporting="OnExcelExporting"
-                 ExcelExported="OnExcelExported"
-                 TValue="TaskData" />
+@using Syncfusion.Blazor.Gantt
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.Grids
+@using System.IO
+<SfGantt @ref="Gantt"
+         DataSource="@TaskCollection"
+         AllowExcelExport="true" Height="450px" Width="100%"
+         Toolbar="ToolbarItems">
+
+    <GanttEvents TValue="TaskData"
+                 OnToolbarClick="ToolbarClickHandler">
+    </GanttEvents>
+
+    <GanttTaskFields Id="TaskId"
+                     Name="TaskName"
+                     StartDate="StartDate"
+                     EndDate="EndDate"
+                     Duration="Duration"
+                     Progress="Progress"
+                     ParentID="ParentId">
+    </GanttTaskFields>
+
 </SfGantt>
 
 @code {
-    public void OnExcelExporting(ExcelExportEventArgs args)
+    private SfGantt<TaskData>? Gantt;
+
+    public List<TaskData>? TaskCollection { get; set; }
+
+    protected override void OnInitialized()
     {
-        if (TaskCollection.Count > 5000)
-            args.Cancel = true; // Cancel for very large datasets
+        TaskCollection = GetTaskCollection();
     }
 
-    public void OnExcelExported(ExcelExportedEventArgs args)
+    private List<object> ToolbarItems = new()
     {
-        Console.WriteLine("Excel export completed successfully.");
+        new ItemModel() { Text = "Excel Stream", Id = "ExcelStream"}
+    };
+
+    private async Task ToolbarClickHandler(ClickEventArgs args)
+    {
+        if (args.Item.Id == "ExcelStream" && Gantt != null)
+        {
+            MemoryStream stream = await Gantt.ExportToExcelStreamAsync();
+        }
+    }
+    public class TaskData
+    {
+        public int TaskId { get; set; }
+        public string? TaskName { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string? Duration { get; set; }
+        public int Progress { get; set; }
+        public int? ParentId { get; set; }
+    }
+
+    public static List<TaskData> GetTaskCollection()
+    {
+        return new List<TaskData>()
+        {
+            new TaskData() { TaskId = 1, TaskName = "Project initiation", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 08), },
+            new TaskData() { TaskId = 2, TaskName = "Identify Site location", StartDate = new DateTime(2026, 01, 05), Duration = "0", Progress = 30, ParentId = 1, },
+            new TaskData() { TaskId = 3, TaskName = "Perform soil test", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 08), Progress = 40, ParentId = 1, },
+            new TaskData() { TaskId = 4, TaskName = "Soil test approval", StartDate = new DateTime(2026, 01, 05), Duration = "0", Progress = 30, ParentId = 1, },
+            new TaskData() { TaskId = 5, TaskName = "Project estimation", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 10), },
+            new TaskData() { TaskId = 6, TaskName = "Develop floor plan for estimation", StartDate = new DateTime(2026, 01, 07), EndDate = new DateTime(2026, 01, 09), Progress = 30, ParentId = 5, },
+            new TaskData() { TaskId = 7, TaskName = "List materials", StartDate = new DateTime(2026, 01, 07), EndDate = new DateTime(2026, 01, 09), Progress = 40, ParentId = 5, },
+            new TaskData() { TaskId = 8, TaskName = "Estimation approval", StartDate = new DateTime(2026, 01, 07), Duration = "0", Progress = 30, ParentId = 5, }
+        };
     }
 }
 ```
+
+### Export CSV data as MemoryStream
+
+The [`ExportToCsvStreamAsync`](https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.SfGantt-1.html#Syncfusion_Blazor_Gantt_SfGantt_1_ExportToCsvStreamAsync_Syncfusion_Blazor_Grids_ExcelExportProperties_) method exports Gantt Chart data as a CSV document stream. The method generates the CSV document in memory and returns it as a `MemoryStream` for custom processing, storage, or transmission without a direct browser download.
+
+The following example demonstrates how to export Gantt Chart data to a CSV memory stream using a custom toolbar item.
+
+```razor
+@using Syncfusion.Blazor.Gantt 
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.Grids
+@using System.IO
+
+<SfGantt ID="GanttContainer" @ref="Gantt" AllowExcelExport="true" DataSource="@TaskCollection" Height="450px" Width="100%" Toolbar="ToolbarItems">
+
+<GanttEvents TValue="TaskData"
+                 OnToolbarClick="ToolbarClickHandler">
+    </GanttEvents>  
+
+ <GanttTaskFields Id="TaskId" Name="TaskName" StartDate="StartDate" EndDate="EndDate" Duration="Duration" Progress="Progress" ParentID="ParentId">
+    </GanttTaskFields>
+
+</SfGantt>
+
+@code {
+    public SfGantt<TaskData>? Gantt;
+    
+    public List<TaskData>? TaskCollection { get; set; }
+
+    protected override void OnInitialized()
+    {
+        TaskCollection = GetTaskCollection();
+    }
+
+    private List<object> ToolbarItems = new()
+    {
+        new ItemModel() { Text = "CSV Stream", Id = "CsvStream" }
+    };
+
+    private async Task ToolbarClickHandler(ClickEventArgs args)
+    {
+        if (args.Item.Id == "CsvStream" && Gantt != null)
+        {
+            MemoryStream stream = await Gantt.ExportToCsvStreamAsync();
+        }
+    }
+
+    public class TaskData
+    {
+        public int TaskId { get; set; }
+        public string? TaskName { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string? Duration { get; set; }
+        public int Progress { get; set; }
+        public int? ParentId { get; set; }
+    }
+
+    public static List<TaskData> GetTaskCollection()
+    {
+        return new List<TaskData>()
+        {
+            new TaskData() { TaskId = 1, TaskName = "Project initiation", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 08), },
+            new TaskData() { TaskId = 2, TaskName = "Identify Site location", StartDate = new DateTime(2026, 01, 05), Duration = "0", Progress = 30, ParentId = 1, },
+            new TaskData() { TaskId = 3, TaskName = "Perform soil test", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 08), Progress = 40, ParentId = 1, },
+            new TaskData() { TaskId = 4, TaskName = "Soil test approval", StartDate = new DateTime(2026, 01, 05), Duration = "0", Progress = 30, ParentId = 1, },
+            new TaskData() { TaskId = 5, TaskName = "Project estimation", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 10), },
+            new TaskData() { TaskId = 6, TaskName = "Develop floor plan for estimation", StartDate = new DateTime(2026, 01, 07), EndDate = new DateTime(2026, 01, 09), Progress = 30, ParentId = 5, },
+            new TaskData() { TaskId = 7, TaskName = "List materials", StartDate = new DateTime(2026, 01, 07), EndDate = new DateTime(2026, 01, 09), Progress = 40, ParentId = 5, },
+            new TaskData() { TaskId = 8, TaskName = "Estimation approval", StartDate = new DateTime(2026, 01, 07), Duration = "0", Progress = 30, ParentId = 5, }
+        };
+    }
+
+}
 
 ---
 

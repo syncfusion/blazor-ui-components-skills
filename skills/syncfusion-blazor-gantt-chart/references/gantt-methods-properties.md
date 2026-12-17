@@ -1,4 +1,4 @@
-﻿# Gantt Methods & Properties - Developer Reference
+# Gantt Methods & Properties - Developer Reference
 
 ## Table of Contents
 - [SfGantt Class](#sfgantt-class)
@@ -60,6 +60,8 @@ Main component wrapper for rendering Gantt charts. Inherits from `SfDataBoundCom
 - **`ShowColumnMenu`** (`bool`) - Enable column menu. Default: false
 - **`ColumnMenuItems`** (`string[]`) - Built-in column menu items
 - **`ColumnChooserSettings`** (`GanttColumnChooserSettings`) - Column chooser configuration
+- **`EnableSerialNumber`** (`bool`) - Shows sequential row numbers in the `SerialNumber` field column; see [serial-number-column.md](serial-number-column.md)
+- **`Aggregates`** (`GanttAggregates` child content) - Footer summary configuration; see [aggregate-columns.md](aggregate-columns.md)
 
 ```csharp
 <SfGantt DataSource="@TaskCollection" Columns="@columns" ShowColumnMenu="true" 
@@ -132,6 +134,10 @@ Main component wrapper for rendering Gantt charts. Inherits from `SfDataBoundCom
 - **`TimelineSettings`** (`GanttTimelineSettings`) - Timeline configuration
 - **`TimelineTierSettings`** (`GanttTimelineTierSettings`) - Timeline tier settings
 - **`CustomZoomingLevels`** (`GanttZoomTimelineSettings[]`) - Custom zoom levels
+- **`EnableInfiniteTimelineScroll`** (`bool`) - Extends the visible timeline on navigation; see [infinite-timeline-scrolling.md](infinite-timeline-scrolling.md)
+- **`HoursPerDay`** (`double`) - Hours in a working day, used in duration and work conversions; see [advanced-scheduling.md](advanced-scheduling.md)
+- **`DaysPerWeek`** (`int`) - Day count for week-based conversions only; not the working days
+- **`DaysPerMonth`** (`int`) - Day count for month-based conversions
 - **`DayWorkingTime`** (`List<GanttDayWorkingTime>`) - Working hours. Default: 8:00-17:00
 - **`IncludeWeekend`** (`bool`) - Include weekends as working days. Default: false
 - **`HighlightWeekends`** (`bool`) - Highlight weekend days. Default: false
@@ -588,7 +594,7 @@ Gantt.ConvertToMilestone("1");
 var task = Gantt.GetTaskByID("12");
 ```
 
-**`GetRowTaskModel(TValue)`** - Gets Gantt task model
+**`GetRowTaskModel(TValue)`** - Gets the Gantt task model; its `Dependencies` property exposes predecessors and successors (see [task-dependencies-and-validation.md](task-dependencies-and-validation.md#reading-dependencies-with-getrowtaskmodel))
 ```csharp
 var model = Gantt.GetRowTaskModel(taskData);
 ```
@@ -738,7 +744,7 @@ Gantt.UpdateProjectDates(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31));
 ### GanttTaskFields
 Maps data model fields to Gantt functionality.
 
-**Properties:** `Id`, `Name`, `StartDate`, `EndDate`, `Duration`, `Progress`, `ParentID`, `Dependency`, `Child`, `Work`, `ResourceInfo`, `Milestone`, `Notes`, `BaselineStartDate`, `BaselineEndDate`, `Manual`, `Segments`
+**Properties:** `Id`, `Name`, `StartDate`, `EndDate`, `Duration`, `Progress`, `ParentID`, `Dependency`, `Child`, `Work`, `Milestone`, `Notes`, `BaselineStartDate`, `BaselineEndDate`, `Manual`, `Segments`
 
 ### GanttColumn
 Defines grid column properties.

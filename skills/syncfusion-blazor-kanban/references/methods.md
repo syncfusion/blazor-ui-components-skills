@@ -15,6 +15,11 @@ All public methods available on the `SfKanban<TValue>` component instance access
   - [DeleteCardAsync](#deletecardasync)
 - [Column Management](#column-management)
   - [DeleteColumnAsync](#deletecolumnasync)
+  - [ReorderColumnAsync](#reordercolumnasync)
+  - [ReorderColumnsAsync](#reordercolumnsasync)
+  - [SortColumnAsync](#sortcolumnasync)
+  - [ClearColumnSortAsync](#clearcolumnsortasync)
+  - [GetColumnSortState](#getcolumnsortstate)
 - [Data Retrieval](#data-retrieval)
   - [GetColumnDataByKeys](#getcolumndatabykeys)
   - [GetSwimlaneData](#getswimlanedata)
@@ -206,6 +211,128 @@ Deletes a column from the Kanban board at the specified index.
     {
         // Delete the last column (index 3 for a 4-column board)
         await kanbanRef.DeleteColumnAsync(3);
+    }
+}
+```
+
+---
+
+### ReorderColumnAsync
+
+Moves one column from one position to another. Does nothing when `AllowColumnDragAndDrop` is `false` on `SfKanban`. Throws `ArgumentOutOfRangeException` when an index is outside the column range.
+
+**Signature:** `ReorderColumnAsync(int fromIndex, int toIndex)`  
+**Returns:** `Task`
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromIndex` | `int` | Yes | Zero-based index of the column to move. |
+| `toIndex` | `int` | Yes | Zero-based index where the column is placed. |
+
+```razor
+<button @onclick="MoveFirstToLast">Move first column to last</button>
+
+@code {
+    private async Task MoveFirstToLast()
+    {
+        await kanbanRef.ReorderColumnAsync(0, 2);
+    }
+}
+```
+
+---
+
+### ReorderColumnsAsync
+
+Moves several columns to one position. Does nothing when `AllowColumnDragAndDrop` is `false` on `SfKanban`.
+
+**Signature:** `ReorderColumnsAsync(IEnumerable<int> fromIndexes, int toIndex)`  
+**Returns:** `Task`
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromIndexes` | `IEnumerable<int>` | Yes | Zero-based indexes of the columns to move. |
+| `toIndex` | `int` | Yes | Zero-based index where the columns are placed. |
+
+```razor
+<button @onclick="MoveFirstTwo">Move first two columns</button>
+
+@code {
+    private async Task MoveFirstTwo()
+    {
+        await kanbanRef.ReorderColumnsAsync(new List<int> { 0, 1 }, 2);
+    }
+}
+```
+
+---
+
+### SortColumnAsync
+
+Sorts the cards in one column by a field. Requires `AllowSorting` on `SfKanban` and on the column. The field must be listed in `KanbanSortSettings.Fields`.
+
+**Signature:** `SortColumnAsync(string columnKey, string field, SortDirection direction)`  
+**Returns:** `Task`
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columnKey` | `string` | Yes | The column's `KeyField` values joined with commas, such as `"Open"` or `"Open,Validate"`. |
+| `field` | `string` | Yes | A `Field` value from `KanbanSortSettings.Fields`. |
+| `direction` | `SortDirection` | Yes | `Ascending` or `Descending`. `None` is not allowed. |
+
+```razor
+<button @onclick="SortOpenColumn">Sort Open column</button>
+
+@code {
+    private async Task SortOpenColumn()
+    {
+        await kanbanRef.SortColumnAsync("Open", "Priority", SortDirection.Ascending);
+    }
+}
+```
+
+---
+
+### ClearColumnSortAsync
+
+Removes the sort from one column, or from every column when no key is given.
+
+**Signature:** `ClearColumnSortAsync(string? columnKey = null)`  
+**Returns:** `Task`
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columnKey` | `string?` | No | Column key to clear. `null` clears all columns. |
+
+```razor
+<button @onclick="ClearAll">Clear all column sorts</button>
+
+@code {
+    private async Task ClearAll()
+    {
+        await kanbanRef.ClearColumnSortAsync();
+    }
+}
+```
+
+---
+
+### GetColumnSortState
+
+Returns the current sort state of one column.
+
+**Signature:** `ColumnSortState GetColumnSortState(string columnKey)`  
+**Returns:** `ColumnSortState` with `IsSorted`, `Field`, and `Direction`
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columnKey` | `string` | Yes | The column's `KeyField` values joined with commas. |
+
+```razor
+@code {
+    private bool IsOpenSorted()
+    {
+        return kanbanRef.GetColumnSortState("Open").IsSorted;
     }
 }
 ```
@@ -460,6 +587,11 @@ Asynchronously replaces the Kanban board's current data with a new data set.
 | `DeleteCardAsync(int)` | `Task` | Delete card by integer ID |
 | `DeleteCardAsync(string)` | `Task` | Delete card by string ID |
 | `DeleteColumnAsync(int)` | `Task` | Delete a column by index |
+| `ReorderColumnAsync(int, int)` | `Task` | Move one column to another index (needs `AllowColumnDragAndDrop`) |
+| `ReorderColumnsAsync(IEnumerable<int>, int)` | `Task` | Move several columns to one index (needs `AllowColumnDragAndDrop`) |
+| `SortColumnAsync(string, string, SortDirection)` | `Task` | Sort the cards in one column by a configured field |
+| `ClearColumnSortAsync(string?)` | `Task` | Clear the sort of one column, or all columns when no key is given |
+| `GetColumnSortState(string)` | `ColumnSortState` | Read the sort field and direction of one column |
 | `GetColumnDataByKeys(List<string>)` | `List<TValue>` | Retrieve cards in specified columns |
 | `GetSwimlaneData(string)` | `List<TValue>` | Retrieve cards in a swimlane row |
 | `GetTargetDetailsAsync(double, double)` | `Task<KanbanTargetDetails<TValue>>` | Get card/column at screen coordinates |

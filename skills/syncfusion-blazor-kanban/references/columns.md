@@ -121,6 +121,88 @@ Group related columns under a common category:
 </SfKanban>
 ```
 
+## Non-String Key Values
+
+`SfKanban.KeyField` can point to a card property of type `bool`, enum, `int`, `double`, `Guid`, `DateTime`, `DateOnly`, `TimeOnly`, or `object`, including nullable forms. Write each column key as a culture-invariant string that parses to the card value. `KanbanColumn.KeyField` stays a `List<string>`. A key that does not parse to the card value's type never matches.
+
+```cshtml
+@using Syncfusion.Blazor.Kanban
+
+<SfKanban TValue="TasksModel" KeyField="Priority" DataSource="Tasks">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="High" KeyField="@(new List<string>() {"1"})"></KanbanColumn>
+        <KanbanColumn HeaderText="Normal" KeyField="@(new List<string>() {"2", "3"})"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanCardSettings HeaderField="Id" ContentField="Summary"></KanbanCardSettings>
+</SfKanban>
+
+@code {
+    public class TasksModel
+    {
+        public string Id { get; set; }
+        public int Priority { get; set; }
+        public string Summary { get; set; }
+    }
+
+    public List<TasksModel> Tasks = new List<TasksModel>()
+    {
+        new TasksModel { Id = "Task 1", Priority = 1, Summary = "Fix the login error." },
+        new TasksModel { Id = "Task 2", Priority = 3, Summary = "Update the help page." },
+    };
+}
+```
+
+Key formats by type:
+
+| Card property type | Example column key |
+|--------------------|--------------------|
+| `int`, `double` | `"1"`, `"1.5"` |
+| `bool` | `"True"` or `"false"` (case-insensitive) |
+| enum | Enum member name, such as `"InProgress"` (case-insensitive) |
+| `Guid` | The GUID string |
+| `DateTime`, `DateOnly` | `"2024-01-01"` |
+| `TimeOnly` | `"08:00:00"` |
+| `string` | The exact string value (case-sensitive) |
+
+Swimlane `KeyField` values follow the same rules.
+
+## Column Customization
+
+Each `KanbanColumn` controls its own behavior and appearance. Column-level settings apply to the cards and header of that column only.
+
+```cshtml
+<KanbanColumns>
+    <KanbanColumn HeaderText="Review"
+                  KeyField="@(new List<string>() {"Review"})"
+                  AllowEditing="false"
+                  AllowDeleting="false"
+                  ReadOnly="true"
+                  Width="250px"
+                  CssClass="review-column">
+    </KanbanColumn>
+    <KanbanColumn HeaderText="Done"
+                  KeyField="@(new List<string>() {"Close"})"
+                  ClipMode="ClipMode.Ellipsis"
+                  CustomAttributes="@(new Dictionary<string, object>() { { "data-stage", "final" } })">
+    </KanbanColumn>
+</KanbanColumns>
+```
+
+| Property | Default | Effect |
+|----------|---------|--------|
+| `AllowEditing` | `true` | `false` stops the edit dialog from opening for cards in this column. |
+| `AllowDeleting` | `true` | `false` stops cards in this column from being deleted. |
+| `ReadOnly` | `false` | `true` stops cards from being dragged, dropped, edited, or deleted. Takes precedence over `AllowEditing` and `AllowDeleting`. |
+| `Width` | `""` | Column width as a CSS length, such as `250px` or `25%`. Ignored when `AutoFit` is `true`. |
+| `MinWidth` | `""` | Minimum column width. Also bounds the width from `AutoFit`. |
+| `MaxWidth` | `""` | Maximum column width. Also bounds the width from `AutoFit`. |
+| `AutoFit` | `false` | Sizes the column to its header and card content. |
+| `ClipMode` | `Clip` | `Ellipsis` truncates overflowing card content with an ellipsis. Applies only when `AutoFit` is `false`. |
+| `CssClass` | `""` | CSS classes added to the column header and content cells. |
+| `CustomAttributes` | `null` | HTML attributes added to the column's content cells. Built-in attributes such as `data-key`, `role`, and `aria-label` are not overwritten. |
+
+For sizing, resizing, and scrolling, see [dimensions.md](dimensions.md). For column reordering, see [drag-and-drop.md](drag-and-drop.md). For column sorting, see [sort.md](sort.md).
+
 ## Column Properties Reference
 
 | Property | Type | Description |
@@ -136,3 +218,17 @@ Group related columns under a common category:
 | `TransitionColumns` | `List<string>` | Restricts cards to only move to specified columns |
 | `AllowDrop` | bool | Prevents cards from being dropped into this column |
 | `AllowDrag` | bool | Prevents cards from being dragged from this column |
+| `AllowColumnDragAndDrop` | bool | Default `true`. `false` keeps this column from being reordered. Requires `AllowColumnDragAndDrop` on `SfKanban`. |
+| `AllowResizing` | bool | Default `true`. `false` keeps this column from being resized. Requires `AllowResizing` on `SfKanban`. |
+| `AllowSorting` | bool | Default `true`. `false` disables sorting for this column. Requires `AllowSorting` on `SfKanban`. |
+| `Index` | int | Position of the column on the board. This is not a sort order. |
+| `AllowEditing` | bool | Default `true`. `false` stops the edit dialog for cards in this column. |
+| `AllowDeleting` | bool | Default `true`. `false` stops cards in this column from being deleted. |
+| `ReadOnly` | bool | Default `false`. `true` blocks drag, drop, edit, and delete for cards in this column. |
+| `Width` | string | Column width as a CSS length. Ignored when `AutoFit` is `true`. |
+| `MinWidth` | string | Minimum column width. |
+| `MaxWidth` | string | Maximum column width. |
+| `AutoFit` | bool | Default `false`. Sizes the column to its content. |
+| `ClipMode` | `ClipMode` | Default `Clip`. `Ellipsis` applies only when `AutoFit` is `false`. |
+| `CssClass` | string | CSS classes added to the column. |
+| `CustomAttributes` | `Dictionary<string, object>?` | HTML attributes added to the column's content cells. |

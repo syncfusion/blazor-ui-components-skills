@@ -369,3 +369,7 @@ When the user wants to lock certain columns from being edited, sorted, filtered,
 **`ShowColumnsAsync` / `HideColumnsAsync` not working**
 - Ensure the second parameter matches how you identify columns: `"Field"` or `"HeaderText"`
 - Values are case-sensitive; match exactly as defined on the `GanttColumn`
+
+---
+
+See also: [serial-number-column.md](serial-number-column.md) for automatic row numbers and [aggregate-columns.md](aggregate-columns.md) for footer summaries.

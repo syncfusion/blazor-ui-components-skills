@@ -586,7 +586,6 @@ await GanttInstance.SelectRowsAsync(selection);
 
 **Issue**: Keyboard shortcuts (Ctrl+Z) not working  
 **Solution**: 
-- Verify `AllowKeyboard="true"` is set
 - Check that Gantt component has focus
 - Ensure no other components are intercepting keyboard events
 

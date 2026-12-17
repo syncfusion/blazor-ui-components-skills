@@ -5,6 +5,7 @@
 - [Overview](#overview)
 - [Prompt Toolbar](#prompt-toolbar)
 - [Response Toolbar](#response-toolbar)
+  - [Answer feedback](#answer-feedback)
 - [Footer Toolbar](#footer-toolbar)
   - [Item alignment (left/right)](#item-alignment-left-right)
 - [Custom Toolbar Items](#custom-toolbar-items)
@@ -71,6 +72,10 @@ The `PromptToolbar` appears next to each user prompt in the conversation, provid
 | `Tooltip` | `string` | Tooltip text shown on hover |
 | `Visible` | `bool` | Controls item visibility |
 | `Disabled` | `bool` | Controls item enabled state |
+| `Type` | `ItemType` | Item type: `Button` (default), `Separator`, `Spacer` or `Input` |
+| `Align` | `ItemAlign` | Alignment of the item within the toolbar: `Left`, `Center` or `Right`. Default `Right`. |
+| `TabIndex` | `int` | Tab key order. Default `-1` (not in Tab navigation). A positive value enables Tab navigation. |
+| `CssClass` | `string` | Custom CSS class added to the item. Default empty. |
 | `Template` | `RenderFragment` | Custom template for item rendering |
 
 ## Response Toolbar
@@ -94,12 +99,12 @@ The `ResponseToolbar` appears next to each AI response, providing actions like c
                             Text="Copy">
                         </ResponseToolbarItem>
                         <ResponseToolbarItem 
-                            IconCss="e-icons e-like" 
+                            IconCss="e-icons e-assist-like" 
                             Tooltip="Like Response"
                             Text="Like">
                         </ResponseToolbarItem>
                         <ResponseToolbarItem 
-                            IconCss="e-icons e-dislike" 
+                            IconCss="e-icons e-assist-dislike" 
                             Tooltip="Dislike Response"
                             Text="Dislike">
                         </ResponseToolbarItem>
@@ -133,6 +138,10 @@ The `ResponseToolbar` appears next to each AI response, providing actions like c
 | `Tooltip` | `string` | Tooltip text shown on hover |
 | `Visible` | `bool` | Controls item visibility |
 | `Disabled` | `bool` | Controls item enabled state |
+| `Type` | `ItemType` | Item type: `Button` (default), `Separator`, `Spacer` or `Input` |
+| `Align` | `ItemAlign` | Alignment of the item within the toolbar: `Left`, `Center` or `Right`. Default `Right`. |
+| `TabIndex` | `int` | Tab key order. Default `-1` (not in Tab navigation). A positive value enables Tab navigation. |
+| `CssClass` | `string` | Custom CSS class added to the item. Default empty. |
 | `Template` | `RenderFragment` | Custom template for item rendering |
 
 ### Regenerate responses
@@ -226,6 +235,84 @@ In the following example, the `RegeneratedResponses` property is used to pre-loa
 }
 ```
 
+### Answer feedback
+
+The built-in `like` and `dislike` items let users rate a response. `EnableFeedback` (`bool`, default `true`) shows or hides them. When you define your own response toolbar, add the `e-assist-like` and `e-assist-dislike` icons to `ResponseToolbarItem` to show the items.
+
+Clicking `like` marks the response as helpful; clicking it again removes the rating. Clicking `dislike` opens a form with reason chips and a comment box. The reason ids are `notFactual`, `wrongTool`, `tooLong` and `formatting`.
+
+The rating is stored on the prompt in the `Prompts` collection:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `IsResponseHelpful` | `bool?` | `true` for like, `false` for dislike, `null` when the response is not rated. |
+| `FeedbackReasons` | `List<string>?` | The reason ids selected on a dislike. |
+| `FeedbackComment` | `string?` | The comment entered on a dislike. |
+
+`AgentFeedback.Positive` and `AgentFeedback.Negative` are the rating values `positive` and `negative`. `FeedbackDraft` holds the unsent reason selection and comment of the open form.
+
+```cshtml
+@using Syncfusion.Blazor.InteractiveChat
+
+<div class="aiassist-container" style="height: 350px; width: 650px;">
+    <button @onclick="ShowFeedback">Show feedback</button>
+    <SfAIAssistView Prompts="@prompts" PromptRequested="@PromptRequest">
+        <ResponseToolbar>
+            <ResponseToolbarItem IconCss="e-icons e-assist-copy" Tooltip="Copy"></ResponseToolbarItem>
+            <ResponseToolbarItem IconCss="e-icons e-assist-like" Tooltip="Like"></ResponseToolbarItem>
+            <ResponseToolbarItem IconCss="e-icons e-assist-dislike" Tooltip="Dislike"></ResponseToolbarItem>
+        </ResponseToolbar>
+    </SfAIAssistView>
+</div>
+
+<p>@summary</p>
+
+@code {
+    private string summary = string.Empty;
+    private List<AssistViewPrompt> prompts = new List<AssistViewPrompt>()
+    {
+        new AssistViewPrompt() { Prompt = "What is AI?", Response = "AI stands for Artificial Intelligence, enabling machines to mimic human intelligence for tasks such as learning, problem-solving, and decision-making." }
+    };
+
+    private void ShowFeedback()
+    {
+        var prompt = prompts[0];
+        summary = prompt.IsResponseHelpful switch
+        {
+            true => "Helpful",
+            false => $"Not helpful. Reasons: {string.Join(", ", prompt.FeedbackReasons ?? new List<string>())}. Comment: {prompt.FeedbackComment}",
+            _ => "Not rated"
+        };
+    }
+
+    private async Task PromptRequest(AssistViewPromptRequestedEventArgs args)
+    {
+        await Task.Delay(1000);
+        args.Response = "This is a fixed reply.";
+    }
+}
+```
+
+### Item type, tab navigation and CSS class
+
+The `Type`, `TabIndex`, `CssClass` and `Align` properties are listed in the item property tables above. Use `ItemType.Spacer` to push items apart. A `TabIndex` of `0` or a negative value leaves the item out of Tab navigation, so arrow keys move between items.
+
+```csharp
+<AssistViewToolbar ItemClicked="ToolbarItemClicked">
+    <AssistViewToolbarItem Type="ItemType.Spacer"></AssistViewToolbarItem>
+    <AssistViewToolbarItem Type="ItemType.Button" IconCss="e-icons e-refresh" TabIndex="1"></AssistViewToolbarItem>
+</AssistViewToolbar>
+```
+
+### Toolbar width and position
+
+- `Width` on `PromptToolbar` and `ResponseToolbar` sets the toolbar width (`string`, default `"auto"`), for example `<PromptToolbar Width="100px">`.
+- `ToolbarPosition` on `AssistViewFooterToolbar` places footer items. `Bottom` (default) renders them in a dedicated footer area; `Inline` renders them inline with the prompt input.
+
+### Item click events
+
+The footer toolbar raises `ItemClick`. The header toolbar, prompt toolbar and response toolbar raise `ItemClicked`.
+
 ## Footer Toolbar
 
 The `AssistViewFooterToolbar` appears at the bottom of the component, providing global actions and settings.
@@ -281,6 +368,10 @@ The `AssistViewFooterToolbar` appears at the bottom of the component, providing 
 | `Alignment` | `string` | Alignment ("Left", "Right", "Center") |
 | `Visible` | `bool` | Controls item visibility |
 | `Disabled` | `bool` | Controls item enabled state |
+| `Type` | `ItemType` | Item type: `Button` (default), `Separator`, `Spacer` or `Input` |
+| `Align` | `ItemAlign` | Alignment of the item within the toolbar: `Left`, `Center` or `Right`. Default `Right`. |
+| `TabIndex` | `int` | Tab key order. Default `-1` (not in Tab navigation). A positive value enables Tab navigation. |
+| `CssClass` | `string` | Custom CSS class added to the item. Default empty. |
 | `Template` | `RenderFragment` | Custom template for item rendering |
 
 ### Item alignment (left/right)
@@ -443,7 +534,7 @@ Handle toolbar item clicks to implement custom functionality:
                         </ResponseToolbarItem>
                         <ResponseToolbarItem 
                             Name="like"
-                            IconCss="e-icons e-like" 
+                            IconCss="e-icons e-assist-like" 
                             Tooltip="Like Response">
                         </ResponseToolbarItem>
                         <ResponseToolbarItem 

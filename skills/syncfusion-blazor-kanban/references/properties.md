@@ -46,6 +46,41 @@ Gets or sets a value indicating whether keyboard interaction is enabled in the K
 
 ---
 
+### AllowColumnDragAndDrop
+**Type:** `[Parameter] public bool AllowColumnDragAndDrop { get; set; }`  
+**Default:** `false`  
+Enables reordering of columns by dragging their headers. Each column's `AllowColumnDragAndDrop` setting must also be `true`.
+
+---
+
+### AllowColumnScroll
+**Type:** `[Parameter] public bool AllowColumnScroll { get; set; }`  
+**Default:** `false`  
+Gives each column its own vertical scroll area. Has no effect when swimlanes are enabled.
+
+---
+
+### AllowResizing
+**Type:** `[Parameter] public bool AllowResizing { get; set; }`  
+**Default:** `false`  
+Lets users resize columns. Each column's `AllowResizing` setting must also be `true`.
+
+---
+
+### AllowSorting
+**Type:** `[Parameter] public bool AllowSorting { get; set; }`  
+**Default:** `false`  
+Lets users sort the cards in each column. Configure the sort fields with `KanbanSortSettings.Fields`. Each column's `AllowSorting` setting must also be `true`.
+
+---
+
+### AutoFit
+**Type:** `[Parameter] public bool AutoFit { get; set; }`  
+**Default:** `false`  
+Sizes every column to its content and ignores the column `Width`. The column-level `AutoFit` setting still applies to individual columns.
+
+---
+
 ### ConstraintType
 **Type:** `[Parameter] public ConstraintType? ConstraintType { get; set; }`  
 **Default:** `null`  
@@ -268,6 +303,20 @@ Configured via `<KanbanColumn>` inside `<KanbanColumns>`. Defines each column of
 | `ShowItemCount` | `bool` | `true` | Shows or hides the item count badge in the column header. |
 | `Template` | `string?` | `null` | Custom Razor template for the column header. |
 | `TransitionColumns` | `List<string>?` | `null` | Restricts which columns a card can be dropped into from this column. |
+| `AllowColumnDragAndDrop` | `bool` | `true` | Lets this column be reordered. Requires `AllowColumnDragAndDrop` on `SfKanban`. |
+| `AllowResizing` | `bool` | `true` | Lets this column be resized. Requires `AllowResizing` on `SfKanban`. |
+| `AllowSorting` | `bool` | `true` | Lets cards in this column be sorted. Requires `AllowSorting` on `SfKanban`. |
+| `Index` | `int` | `0` | Position of the column on the board. |
+| `AllowEditing` | `bool` | `true` | Stops the edit dialog for cards in this column when `false`. |
+| `AllowDeleting` | `bool` | `true` | Stops cards in this column from being deleted when `false`. |
+| `ReadOnly` | `bool` | `false` | Blocks drag, drop, edit, and delete for cards in this column when `true`. |
+| `Width` | `string` | `""` | Column width as a CSS length. Ignored when `AutoFit` is `true`. |
+| `MinWidth` | `string` | `""` | Minimum column width. |
+| `MaxWidth` | `string` | `""` | Maximum column width. |
+| `AutoFit` | `bool` | `false` | Sizes the column to its content. |
+| `ClipMode` | `ClipMode` | `Clip` | `Ellipsis` truncates overflowing content. Applies only when `AutoFit` is `false`. |
+| `CssClass` | `string` | `""` | CSS classes added to the column. |
+| `CustomAttributes` | `Dictionary<string, object>?` | `null` | HTML attributes added to the column's content cells. |
 
 ```razor
 <KanbanColumns>
@@ -361,6 +410,7 @@ Configured via the `<KanbanSortSettings>` child component. Controls the ordering
 |----------|------|---------|-------------|
 | `Direction` | `SortDirection` | `Ascending` | Sort direction: `Ascending` or `Descending`. |
 | `Field` | `string?` | `null` | The data field used for sorting cards. Required when `SortBy` is `Index` or `Custom`. |
+| `Fields` | `List<KanbanSortModel>` | empty | Fields that users can sort by in each column. Each `KanbanSortModel` has `Field` and an optional `Label`. |
 | `SortBy` | `SortOrderBy` | `DataSourceOrder` | Sorting mode: `DataSourceOrder`, `Index`, or `Custom`. |
 
 ```razor
@@ -466,4 +516,15 @@ Defines the scope at which WIP (Work-In-Progress) validation limits are enforced
 | `ShowEmptySwimlane` | `KanbanSwimlaneSettings` | `bool` | `false` | Show empty swimlane rows |
 | `SortBy` | `KanbanSortSettings` | `SortOrderBy` | `DataSourceOrder` | Card sort mode |
 | `Field` | `KanbanSortSettings` | `string?` | `null` | Field used for index/custom sort |
+| `AllowColumnDragAndDrop` | `SfKanban` | `bool` | `false` | Enable/disable column reordering by header drag |
+| `AllowColumnScroll` | `SfKanban` | `bool` | `false` | Independent vertical scrolling per column (not with swimlanes) |
+| `AllowResizing` | `SfKanban` | `bool` | `false` | Enable/disable column resizing |
+| `AllowSorting` | `SfKanban` | `bool` | `false` | Enable/disable card sorting within columns |
+| `AutoFit` | `SfKanban` | `bool` | `false` | Size all columns to their content |
+| `AllowColumnDragAndDrop` | `KanbanColumn` | `bool` | `true` | Allow this column to be reordered |
+| `AllowResizing` | `KanbanColumn` | `bool` | `true` | Allow this column to be resized |
+| `AllowSorting` | `KanbanColumn` | `bool` | `true` | Allow cards in this column to be sorted |
+| `ReadOnly` | `KanbanColumn` | `bool` | `false` | Block drag, drop, edit, and delete for this column |
+| `Width` | `KanbanColumn` | `string` | `""` | Column width as a CSS length |
+| `AutoFit` | `KanbanColumn` | `bool` | `false` | Size this column to its content |
 ````

@@ -11,6 +11,7 @@
   - [Inline Context (EditableContext)](#inline-context-editablecontext)
   - [Multi-Step Streaming Pattern](#multi-step-streaming-pattern)
 - [Configure Thinking Stage Template](#configure-thinking-stage-template)
+- [Configure Thinking Block Template](#configure-thinking-block-template)
 - [Best Practices](#best-practices)
 - [See Also](#see-also)
 
@@ -44,7 +45,7 @@ You can add a `ThinkingBlock` to the `Blocks` collection of an `AssistViewPrompt
 | `BlockType` | `BlockType` | — | Must be set to `BlockType.Thinking`. Identifies this block as a thinking block. Required. |
 | `Title` | `string` | `'Thinking...'` | Heading text shown in the collapsible header. |
 | `Content` | `string` | — | Markdown text rendered as a description beneath the stages. |
-| `IsActive` | `bool` | `false` | When `true`, a Syncfusion spinner is shown inside the thinking header to indicate the reasoning is still in progress. |
+| `IsActive` | `bool` | `true` | When `true`, a Syncfusion spinner is shown inside the thinking header to indicate the reasoning is still in progress. |
 | `Collapsed` | `bool` | `true` | Initial collapsed state of the thinking block. |
 | `Collapsible` | `bool` | `true` | Whether the block can be expanded or collapsed by the user. |
 | `Stages` | `List<ThinkingStage>` | — | Array of reasoning stages rendered using the Timeline component. |
@@ -497,6 +498,65 @@ You can use the `ThinkingStageTemplate` tag to customize the rendering of thinki
 ![Blazor AI AssistView Block Template](./images/chain-of-thoughts-template.webp)
 
 > When `ThinkingStageTemplate` is set, the default collapsible header, spinner, and Timeline rendering are completely replaced by your template. Collapse/expand behavior and spinner life cycle management must be handled within the template itself.
+
+## Configure Thinking Block Template
+
+You can use the `ThinkingBlockTemplate` tag to customize the rendering of the whole thinking block. The template receives a `ThinkingBlockTemplateContext` with the following properties:
+
+| Context property | Type | Description |
+|------------------|------|-------------|
+| `Block` | `ThinkingBlock` | The full thinking block model. |
+| `BlockIndex` | `int` | Zero-based index of this block in the `Blocks` collection. |
+
+```cshtml
+@using Syncfusion.Blazor.InteractiveChat
+
+<div class="aiassist-container" style="height: 350px; width: 650px;">
+    <SfAIAssistView PromptRequested="@PromptRequest" Prompts="@prompts">
+        <ThinkingBlockTemplate>
+            <div class="custom-stage-item">
+                <div class="custom-stage-content">@context.Block.Title</div>
+            </div>
+        </ThinkingBlockTemplate>
+    </SfAIAssistView>
+</div>
+
+@code {
+    private readonly List<AssistViewPrompt> prompts = new()
+    {
+        new AssistViewPrompt
+        {
+            Prompt = "What is the capital of France?",
+            Response = "The capital of France is Paris.",
+            Blocks = new List<IResponseBlock>
+            {
+                new ThinkingBlock
+                {
+                    BlockType = BlockType.Thinking,
+                    Title = "Fact lookup",
+                    IsActive = false,
+                    Collapsed = false,
+                    Collapsible = false,
+                    Stages = new List<ThinkingStage>
+                    {
+                        new ThinkingStage
+                        {
+                            Status = ThinkingStageStatus.Completed,
+                            Content = "Checked knowledge base for European capitals."
+                        }
+                    }
+                }
+            }
+        }
+    };
+
+    private async Task PromptRequest(AssistViewPromptRequestedEventArgs args)
+    {
+        await Task.Delay(1000);
+        args.Response = "This is a fixed reply. Connect the component to your AI service to generate real responses.";
+    }
+}
+```
 
 ## Best Practices
 

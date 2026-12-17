@@ -1,4 +1,4 @@
-﻿# API Enums and Types — Complete Reference
+# API Enums and Types — Complete Reference
 
 Comprehensive reference for all enums and types used in the Syncfusion Blazor Gantt Chart API.
 
@@ -178,7 +178,6 @@ Controls how users edit tasks.
 **Values:**
 - **`Auto`** — Both grid and taskbar editing enabled
 - **`Dialog`** — Edit only via dialog (double-click or edit button)
-- **`Taskbar`** — Edit only via taskbar drag/resize
 
 **Usage:**
 ```csharp
@@ -274,8 +273,10 @@ Defines splitter position between grid and chart.
 await Gantt.SetSplitterPositionAsync(SplitterView.Grid);
 await Gantt.SetSplitterPositionAsync(SplitterView.Chart);
 await Gantt.SetSplitterPositionAsync(SplitterView.Default);
-```
 
+// Or declaratively:
+ <GanttSplitterSettings View="SplitterView.Default"></GanttSplitterSettings>
+```
 **When to Use:**
 - `Grid`: Focus on data entry and review
 - `Chart`: Focus on visual timeline and dependencies
@@ -297,14 +298,15 @@ Specifies sort order.
 await Gantt.SortByColumnAsync("TaskName", SortDirection.Ascending, false);
 
 // Or declaratively:
-<GanttSortSettings>
-    <GanttSortColumns>
-        <GanttSortColumn Field="TaskId" Direction="SortDirection.Descending"></GanttSortColumn>
-    </GanttSortColumns>
+<GanttSortSettings Columns="@SortColumns">
 </GanttSortSettings>
-```
 
----
+@code {
+var SortColumns = new List<GanttSortDescriptor>() {
+            new GanttSortDescriptor() { Field="TaskId", Direction=SortDirection.Descending }
+        }
+}
+```
 
 ### FilterType
 Controls filter UI style.
@@ -312,20 +314,17 @@ Controls filter UI style.
 **Values:**
 - **`Menu`** — Traditional filter menu with operators (default)
 - **`Excel`** — Excel-style checkbox filter with search
-- **`FilterBar`** — Filter row below headers
-- **`CheckBox`** — Checkbox list filter
 
 **Usage:**
 ```csharp
 <SfGantt AllowFiltering="true">
-    <GanttFilterSettings Type="FilterType.Excel"></GanttFilterSettings>
+    <GanttFilterSettings FilterType="FilterType.Excel"></GanttFilterSettings>
 </SfGantt>
 ```
 
 **When to Use:**
 - `Menu`: Advanced filtering with operators (contains, equals, etc.)
 - `Excel`: Quick multi-value selection
-- `FilterBar`: Immediate type-ahead filtering
 
 ---
 
@@ -378,6 +377,7 @@ Defines timeline scale granularity.
 
 **Values:**
 - **`None`** — No timeline
+- **`Minutes`** — Minutes timeline
 - **`Hour`** — Hourly timeline
 - **`Day`** — Daily timeline (default)
 - **`Week`** — Weekly timeline
@@ -392,6 +392,19 @@ Defines timeline scale granularity.
 
 **Auto-Zoom:**
 Timeline automatically adjusts based on project duration, but can be locked with `TimelineViewMode`.
+
+### GanttAggregateType
+Type of footer aggregate calculated by a `GanttAggregateColumn`. See [aggregate-columns.md](aggregate-columns.md).
+
+**Values:**
+- **`Sum`** — Total of the field values
+- **`Average`** — Mean of the field values
+- **`Count`** — Number of values
+- **`Min`** — Smallest value
+- **`Max`** — Largest value
+- **`TrueCount`** — Number of true values in a boolean field
+- **`FalseCount`** — Number of false values in a boolean field
+- **`Custom`** — User-defined calculation; no further detail in the request
 
 ---
 
@@ -414,7 +427,7 @@ Timeline automatically adjusts based on project duration, but can be locked with
     <GanttSelectionSettings Mode="SelectionMode.Row" Type="SelectionType.Multiple">
     </GanttSelectionSettings>
     
-    <GanttFilterSettings Type="FilterType.Excel" HierarchyMode="FilterHierarchyMode.Both">
+    <GanttFilterSettings FilterType="FilterType.Excel" HierarchyMode="FilterHierarchyMode.Both">
     </GanttFilterSettings>
 </SfGantt>
 ```

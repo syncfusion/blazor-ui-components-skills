@@ -1,4 +1,4 @@
-﻿# Task Dependencies and Validation
+# Task Dependencies and Validation
 
 ## Table of Contents
 - [When to Read](#when-to-read)
@@ -9,6 +9,7 @@
 - [Restrict Dependency Types](#restrict-dependency-types)
 - [Predecessor Validation](#predecessor-validation)
 - [Programmatic Dependency API](#programmatic-dependency-api)
+- [Reading dependencies with GetRowTaskModel](#reading-dependencies-with-getrowtaskmodel)
 - [Dependency Dialog Configuration](#dependency-dialog-configuration)
 - [Connector Line Styling](#connector-line-styling)
 - [Dependency Events](#dependency-events)
@@ -267,6 +268,37 @@ Gantt.UpdatePredecessor(7, "4FS+2");
     private void UpdateDep() => GanttRef.UpdatePredecessor(3, "2SS+1");
 }
 ```
+
+---
+
+## Reading dependencies with GetRowTaskModel
+
+`GetRowTaskModel(data)` returns the task model for a row. Its `Dependencies` property gives the predecessor and successor relationships of the task, so you can inspect dependencies directly from the Gantt component without manually accessing or parsing the underlying data source.
+
+Each relationship includes:
+
+| Dependency detail | Values |
+|---|---|
+| Relationships | predecessors and successors |
+| Types | FS, SS, FF, SF |
+| Also available | offset, offset unit |
+
+```razor
+@using Syncfusion.Blazor.Gantt
+<SfGantt DataSource="@TaskCollection">
+    <GanttEvents TValue="TaskData" RowSelected="OnRowSelected" />
+</SfGantt>
+@code {
+    private SfGantt<TaskData> GanttInstance;
+    private void OnRowSelected(RowSelectEventArgs<TaskData> args)
+    {
+        var taskModel = GanttInstance.GetRowTaskModel(args.Data);
+        var dependencies = taskModel.Dependencies;
+    }
+}
+```
+
+> **Note:** If the Gantt instance reference is null, as before the first render, the call fails. Call the method only after the component has rendered, such as inside an event handler.
 
 ---
 

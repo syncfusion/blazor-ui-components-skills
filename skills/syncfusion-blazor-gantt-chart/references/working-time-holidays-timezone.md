@@ -1,4 +1,4 @@
-﻿# Working Time, Holidays, and Timezone
+# Working Time, Holidays, and Timezone
 
 ## Table of Contents
 - [When to Read](#when-to-read)
@@ -284,3 +284,5 @@ Working time settings directly affect how `Duration` is calculated and displayed
 **Solution**: Set `Timezone` to match your project's reference timezone. Without it, the browser local timezone is used and may misalign UTC-stored dates.
 
 ---
+
+See also: [advanced-scheduling.md](advanced-scheduling.md) for `HoursPerDay`, `DaysPerWeek` and `DaysPerMonth` conversion settings.

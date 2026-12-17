@@ -5,6 +5,7 @@
 - [Prompt Placeholder](#prompt-placeholder)
 - [Prompt-Response Collection](#prompt-response-collection)
 - [Event Handling](#event-handling)
+  - [PromptChanged Event](#promptchanged-event)
 - [Response Management](#response-management)
 
 ## Setting Prompt Text
@@ -204,6 +205,21 @@ private async Task<string> GetAIResponse(string prompt)
 {
     // Replace with actual AI service integration
     return $"<div>Processing: {prompt}</div>";
+}
+```
+
+### PromptChanged Event
+
+The `PromptChanged` event fires when the prompt text is changed in the component. It passes the new prompt text as a `string`:
+
+```csharp
+<SfAIAssistView PromptChanged="@OnPromptChanged" PromptRequested="@OnPromptRequested"></SfAIAssistView>
+
+@code {
+    private void OnPromptChanged(string prompt)
+    {
+        // Use the current prompt text, for example to enable a send button
+    }
 }
 ```
 

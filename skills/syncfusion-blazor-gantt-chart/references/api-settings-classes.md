@@ -1,4 +1,4 @@
-﻿# API — Settings Classes Reference
+# API — Settings Classes Reference
 
 ## Table of Contents
 - [GanttEditSettings](#gantteditsettings)
@@ -15,6 +15,7 @@
 - [GanttCriticalPathSettings](#ganttcriticalpathsettings)
 - [GanttKeySettings](#ganttkeysettings)
 - [GanttColumnChooserSettings](#ganttcolumnchoosersettings)
+- [GanttAggregates](#ganttaggregates)
 - [Export Settings Classes](#export-settings-classes)
 - [Usage Notes](#usage-notes)
 - [Related References](#related-references)
@@ -340,6 +341,20 @@ Configures column chooser behavior.
 
 ### Properties
 Properties for customizing which columns appear in the column chooser and their order.
+
+---
+
+## GanttAggregates
+
+Footer summary configuration. Nesting: `GanttAggregates` > `GanttAggregate` > `GanttAggregateColumns` > `GanttAggregateColumn`. See [aggregate-columns.md](aggregate-columns.md).
+
+| `GanttAggregateColumn` attribute | Meaning |
+|---|---|
+| `Field` | Task field to summarise |
+| `ColumnName` | Column under which the result shows, when different from `Field` |
+| `Type` | A `GanttAggregateType` value |
+| `Format` | Number format, for example `N0`, `N`, `C2` |
+| `FooterTemplate` | Template whose `context` is cast to `AggregateTemplateContext` |
 
 ---
 

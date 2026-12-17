@@ -1,4 +1,4 @@
-﻿# Timeline Configuration
+# Timeline Configuration
 
 ## Table of Contents
 - [When to Read](#when-to-read)
@@ -57,6 +57,8 @@ Controls the granularity of each timeline header tier:
 | `TimelineViewMode.Day` | Each cell = 1 day |
 | `TimelineViewMode.Week` | Each cell = 1 week |
 | `TimelineViewMode.Month` | Each cell = 1 month |
+| `TimelineViewMode.Quarter` | Each cell = 1 quarter (3 months) |
+| `TimelineViewMode.HalfYear` | Each cell = 6 months |
 | `TimelineViewMode.Year` | Each cell = 1 year |
 
 Example — Month/Week view:
@@ -111,6 +113,11 @@ Format strings follow .NET / JavaScript date token conventions:
 | `MM` | 04 | Month number, zero-padded |
 | `MMM` | Apr | Short month name |
 | `MMMM` | April | Full month name |
+| `Q` | Q1 | Quarter with prefix (Quarter mode) |
+| `QY` | Q1 2024 | Quarter with prefix and year (Quarter mode) |
+| `QTR` | Qtr 1 | Quarter abbreviation (Quarter mode) |
+| `H` | H1 | Half-year with prefix (HalfYear mode) |
+| `HYR` | H1 2024 | Half-year with prefix and year (HalfYear mode) |
 | `yy` | 24 | 2-digit year |
 | `yyyy` | 2024 | 4-digit year |
 | `h` | 9 | Hour (12h), no padding |
@@ -124,6 +131,10 @@ Example format combinations:
 "EEE, MMM d"     →  Mon, Apr 1
 "W w"            →  W 14   (week number)
 "HH:mm"          →  09:30
+"QY"             →  Q1 2024
+"QTRR"           →  Qtr 1, 2024
+"H"              →  H1
+"HYR"            →  H1 2024
 ```
 
 ---
@@ -142,14 +153,41 @@ Set which day starts the week (0 = Sunday, 1 = Monday, …, 6 = Saturday):
 
 ### ShowWeekend
 
-Hide or show Saturday/Sunday columns:
+Hide weekend days in the Gantt Chart timeline using the `ShowWeekend` property of [`GanttTimelineSettings`](https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.GanttTimelineSettings.html). Weekends are displayed in the timeline by default; setting `ShowWeekend` to `false` removes weekend days from the timeline and renders only working days.
+
+This feature supports weekday-only operations and improves timeline readability by removing non-working days from the chart view.
+
+**Working days**: The working days of a project can be customized using the `WorkWeek` property. Days that are not included in the configured work week are considered non-working days. When `ShowWeekend` is set to `false`, only the configured working days are shown in the timeline, while all non-working days are hidden.
+
+**Key behaviors**:
+
+- **Default behavior**: Weekends are shown in the timeline by default.
+- **Timeline rendering**: Setting `ShowWeekend` to `false` hides weekend cells from the timeline.
+- **Working-day focus**: Projects can be displayed using only working days by excluding weekend cells from the timeline.
+- **Schedule visualization**: Tasks continue to follow their configured schedule while the timeline reflects the selected weekend visibility setting.
+
+The following example hides weekends in the Gantt Chart timeline by setting `ShowWeekend` to **false** on `GanttTimelineSettings`.
 
 ```razor
-<SfGantt DataSource="@TaskCollection" ShowWeekend="false">
+@using Syncfusion.Blazor.Gantt
+
+<SfGantt DataSource="@TaskCollection" Height="450px" Width="100%">
+
+    <GanttTaskFields Id="TaskId"
+                     Name="TaskName"
+                     StartDate="StartDate"
+                     EndDate="EndDate"
+                     Duration="Duration"
+                     Progress="Progress"
+                     ParentID="ParentId">
+    </GanttTaskFields>
+
+    <GanttTimelineSettings ShowWeekend="false"></GanttTimelineSettings>
+
 </SfGantt>
 ```
 
-Weekends are shown by default. Set `ShowWeekend="false"` to collapse them and reduce chart width.
+> The `ShowWeekend` property does not affect holiday rendering. Holidays remain visible in the timeline when `ShowWeekend` is set to `false`.
 
 ---
 
@@ -171,18 +209,23 @@ Controls the pixel width of each bottom-tier cell:
 
 ## ViewStartDate and ViewEndDate
 
-Restrict the visible timeline range:
+The timeline range in the Blazor Gantt Chart component can be controlled using the `ViewStartDate` and `ViewEndDate` properties. These properties allow you to display only a specific portion of the timeline without affecting the actual task scheduling.
+
+### Configure timeline range
+
+Use the `ViewStartDate` and `ViewEndDate` properties in [`GanttTimelineSettings`](https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.GanttTimelineSettings.html) to define the visible timeline range. Only the timeline cells within the specified date range are rendered, while task scheduling remains unchanged.
+
+The following example demonstrates how to configure a fixed timeline range.
 
 ```razor
-<SfGantt DataSource="@TaskCollection"
-         ViewStartDate="@(new DateTime(2024, 01, 01))"
-         ViewEndDate="@(new DateTime(2024, 12, 31))">
+@using Syncfusion.Blazor.Gantt
+<SfGantt DataSource="@TaskCollection" Height="450px" Width="700px">
+    <GanttTaskFields Id="TaskId" Name="TaskName" StartDate="StartDate" EndDate="EndDate"
+                     Duration="Duration" Progress="Progress" ParentID="ParentId">
+    </GanttTaskFields>
+    <GanttTimelineSettings ViewStartDate="new DateTime(2026, 04, 01)" ViewEndDate="new DateTime(2026, 04, 20)"></GanttTimelineSettings>
 </SfGantt>
 ```
-
-- Only the date range between `ViewStartDate` and `ViewEndDate` is rendered
-- Tasks outside this range are not visible in the chart panel
-- The grid panel still shows all tasks
 
 ---
 
@@ -212,7 +255,7 @@ Programmatically change the current zoom level:
 await GanttRef.UpdateTimescaleViewAsync("Week");
 ```
 
-Valid string values: `"Hour"`, `"Day"`, `"Week"`, `"Month"`, `"Year"`
+Valid string values: `"Hour"`, `"Day"`, `"Week"`, `"Month"`, `"Quarter"`, `"HalfYear"`, `"Year"`
 
 ### Example: Navigation Buttons
 
@@ -319,12 +362,11 @@ Show a tooltip when hovering over timeline header cells:
 <SfGantt @ref="GanttRef"
          DataSource="@TaskCollection"
          Height="450px"
-         Width="1000px"
-         ShowWeekend="false">
+         Width="1000px">
     <GanttTaskFields Id="TaskID" Name="TaskName"
                      StartDate="StartDate" Duration="Duration"
                      Progress="Progress" ParentID="ParentID" />
-    <GanttTimelineSettings TimelineUnitSize="60" WeekStartDay="1">
+    <GanttTimelineSettings TimelineUnitSize="60" WeekStartDay="1" ShowWeekend="false">
         <GanttTopTierSettings Unit="TimelineViewMode.Month" Format="MMMM yyyy" Count="1" />
         <GanttBottomTierSettings Unit="TimelineViewMode.Day" Format="EEE d" Count="1" />
     </GanttTimelineSettings>
@@ -369,7 +411,6 @@ Show a tooltip when hovering over timeline header cells:
 - **Set `ShowWeekend="false"` for work-only projects** — reduces chart width and focuses on working days
 - **Use `TimelineUnitSize` ≥ 50 for Day view** — narrower cells become unreadable at scale
 - **Provide ZoomIn/ZoomOut toolbar items** when using custom zooming levels — users expect a familiar control
-- **Pair `ViewStartDate`/`ViewEndDate` with project bounds** — prevents rendering an unbounded timeline
 
 ---
 
@@ -388,3 +429,5 @@ Show a tooltip when hovering over timeline header cells:
 **Solution**: Set `ShowTooltip="true"` on `GanttTimelineSettings` (not on the root `SfGantt` component).
 
 ---
+
+See also: [infinite-timeline-scrolling.md](infinite-timeline-scrolling.md) for extending the visible timeline with `EnableInfiniteTimelineScroll`.

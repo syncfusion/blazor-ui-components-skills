@@ -1,6 +1,6 @@
 ---
 name: syncfusion-blazor-barcode
-description: "Build and troubleshoot barcode generation in Blazor using SfBarcodeGenerator, SfQRCodeGenerator, SfDataMatrixGenerator, and SfDotCodeGenerator. Trigger for 1D barcodes (Code39, Code128, Codabar), QR codes with logo and error correction, Data Matrix, DotCode, GS1-compliant symbologies (GS1 Code 128, ITF-14, GS1 DataBar family, GS1 QR Code, GS1 Data Matrix, GS1 DotCode) for retail/logistics/inventory traceability, checksum validation, and exporting barcodes to images in Syncfusion Blazor apps."
+description: "Build and troubleshoot barcode generation in Blazor using SfBarcodeGenerator, SfQRCodeGenerator, SfDataMatrixGenerator, and SfDotCodeGenerator. Trigger for 1D barcodes (Code39, Code128, Codabar), QR codes with logo and error correction, Data Matrix, DotCode, GS1-compliant symbologies (GS1 Code 128, ITF-14, GS1 DataBar family, GS1 QR Code, GS1 Data Matrix, GS1 DotCode) for retail/logistics/inventory traceability, Aztec, PDF417 (Standard, Compact, Micro and Macro), checksum validation, and exporting barcodes to images in Syncfusion Blazor apps."
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -17,8 +17,10 @@ Syncfusion's Blazor Barcode Generator package (`Syncfusion.Blazor.BarcodeGenerat
 | `SfQRCodeGenerator` | QR codes with optional logo embedding, plus GS1 QR Code (`EnableGS1`) |
 | `SfDataMatrixGenerator` | 2D Data Matrix codes for compact encoding, plus GS1 Data Matrix (`EnableGS1`) |
 | `SfDotCodeGenerator` | High-density dot-matrix DotCode symbols, plus GS1 DotCode (`EnableGS1`) |
+| `SfAztecGenerator` | Aztec 2D codes, boarding passes, tickets |
+| `SfPdf417Generator` | PDF417 stacked codes, shipping labels, ID documents |
 
-All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App** (.NET 8+).
+All six work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App** (.NET 8+).
 
 ---
 
@@ -32,6 +34,8 @@ All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App
 - User asks about exporting a barcode as an image (JPG/PNG) or Base64
 - User asks about barcode types, error correction, checksums, or validation events
 - User is embedding a logo in a QR code
+- User asks about Aztec barcode
+- User asks about PDF417 barcode
 - User asks about **GS1 standards** or GS1-compliant barcodes: GS1 Code 128, ITF-14, GS1 DataBar (Omnidirectional, Stacked, Stacked Omnidirectional, Limited, Expanded, Expanded Stacked), GS1 QR Code, GS1 Data Matrix, or GS1 DotCode
 - User is building **retail, logistics, warehouse, inventory management, product traceability, or supply chain** labeling features
 - User asks about GS1 Application Identifiers (AIs), FNC1 separators, `EnableGS1`, or GTIN/SSCC check-digit calculation
@@ -73,6 +77,20 @@ All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App
 - Common use cases (pharmaceuticals, labels)
 - `OnValidationFailed` event
 
+### Aztec Generator
+📄 **Read:** [references/aztec-generator.md](references/aztec-generator.md)
+- Basic Aztec code usage
+- Color, dimension, and display text customization
+- Common use cases (boarding passes, tickets)
+- `OnValidationFailed` event
+
+### PDF417 Generator
+📄 **Read:** [references/pdf417-generator.md](references/pdf417-generator.md)
+- Basic PDF417 code usage
+- Color, dimension, and display text customization
+- Common use cases (shipping labels, inventory management)
+- `OnValidationFailed` event
+
 ### DotCode Generator
 📄 **Read:** [references/dotcode-generator.md](references/dotcode-generator.md)
 - Basic `SfDotCodeGenerator` usage
@@ -98,7 +116,8 @@ All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App
 - `ForeColor` for custom barcode color
 - `Width` / `Height` for sizing
 - `BarcodeGeneratorDisplayText` for label text
-- Applies to all four generator types, including GS1-enabled modes
+
+- Applies to all five generator types, including GS1-enabled modes
 
 ---
 
@@ -131,6 +150,23 @@ All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App
                        Value="SYNCFUSION">
 </SfDataMatrixGenerator>
 ```
+
+### Aztec Generator
+```razor
+@using Syncfusion.Blazor.BarcodeGenerator
+
+<SfAztecGenerator Width="200px" Height="200px" 
+                  Value="EVENT-TICKET-7890">
+</SfAztecGenerator>
+```
+
+### PDF417 Generator
+```razor
+@using Syncfusion.Blazor.BarcodeGenerator
+
+<SfPdf417Generator Width="400px" Height="220px" 
+                   Value="SHIPMENT-ID:US-WH01-20261209-00012345">
+</SfPdf417Generator>
 
 ### DotCode
 ```razor
@@ -175,6 +211,14 @@ All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App
 | `ForeColor` | All | Color of the barcode bars (e.g., `"red"`, `"#333"`) |
 | `EnableCheckSum` | `SfBarcodeGenerator` | Adds/validates checksum digit (default `true` for Code39) |
 | `ErrorCorrectionLevel` | `SfQRCodeGenerator` | QR error recovery: Low, Medium, Quartile, High |
+| `OnValidationFailed` | All | Event triggered when `Value` contains invalid characters |
+| `SymbolForm` | `SfAztecGenerator` | Form of the Aztec symbol|
+| `Layers` | `SfAztecGenerator` | Number of layers |
+| `ErrorCorrectionPercentage` | `SfAztecGenerator` | Error correction percentage |
+| `XDimension` | `SfAztecGenerator` | Width of one module in pixels|
+| `Type` | `SfPdf417Generator` | PDF417 symbol variant |
+| `Rows` | `SfPdf417Generator` | Number of symbol rows |
+| `Columns` | `SfPdf417Generator` | Number of data columns |
 | `EnableGS1` | `SfQRCodeGenerator`, `SfDataMatrixGenerator`, `SfDotCodeGenerator` | Switches the component into GS1 mode, encoding `Value` as `(AI)data` pairs with FNC1 handling |
 | `OnValidationFailed` | All | Event triggered when `Value` contains invalid characters, malformed AI syntax, or an invalid check digit |
 
@@ -188,6 +232,8 @@ All four work in **Blazor Server**, **Blazor WebAssembly**, and **Blazor Web App
 | URL / contact / 2FA QR code | `SfQRCodeGenerator` | qr-code-generator.md |
 | Branded QR code with logo | `SfQRCodeGenerator` + `QRCodeLogo` | qr-code-generator.md |
 | Pharmaceutical / shipping labels | `SfDataMatrixGenerator` | data-matrix-generator.md |
+| boarding passes and transit tickets | `SfAztecGenerator` | aztec-generator.md |
+| Shipping labels, ID documents, and Micro labels | `SfPdf417Generator` | pdf417-generator.md |
 | Industrial/inkjet product serialization | `SfDotCodeGenerator` | dotcode-generator.md |
 | Shipping/batch/expiry label (GS1) | `SfBarcodeGenerator` (`GS1Code128`) | gs1-barcodes.md |
 | Carton/case GTIN tracking | `SfBarcodeGenerator` (`ITF14`) | gs1-barcodes.md |

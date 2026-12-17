@@ -1,4 +1,4 @@
-﻿# Resources and Allocation
+# Resources and Allocation
 
 ## Table of Contents
 - [Overview](#overview)
@@ -545,6 +545,7 @@ When resources are assigned, work is calculated based on:
 ```
 Work = Duration × WorkingHoursPerDay × (Unit / 100)
 ```
+- See [references/advanced-scheduling.md](advanced-scheduling.md) for HoursPerDay, DaysPerWeek and DaysPerMonth conversion settings
 
 **Example:**
 - Duration: 5 days

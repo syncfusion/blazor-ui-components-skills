@@ -7,6 +7,11 @@
 - [UpdateResponseAsync](#updateresponseasync)
 - [RefreshUIAsync](#refreshuiasync)
 - [ScrollToBottomAsync](#scrolltobottomasync)
+- [SelectConversationAsync](#selectconversationasync)
+- [DeleteAllConversationsAsync](#deleteallconversationsasync)
+- [ForkConversationAsync](#forkconversationasync)
+- [GetBranches](#getbranches)
+- [OpenBranchListAsync](#openbranchlistasync)
 - [Common Usage Patterns](#common-usage-patterns)
 - [Best Practices](#best-practices)
 
@@ -16,9 +21,14 @@ The AI AssistView component provides several methods for programmatic control, a
 
 **Available Methods:**
 - `ExecutePromptAsync(string)` - Execute a prompt programmatically
-- `UpdateResponseAsync(string)` - Update streaming response content
+- `UpdateResponseAsync(string, List<IResponseBlock>?, ResponseDetails?)` - Update streaming response content with the full accumulated text
 - `RefreshUIAsync()` - Refresh component UI and state
-- `ScrollToBottomAsync()` - Scroll to bottom of conversation
+- `ScrollToBottomAsync()` - Scroll to bottom of conversation (no effect while auto-scroll is paused)
+- `SelectConversationAsync(string)` - Open a saved conversation by its Id
+- `DeleteAllConversationsAsync()` - Delete every saved conversation
+- `ForkConversationAsync(string?)` - Branch a conversation at a message
+- `GetBranches()` - List the selectable response branches of the active conversation
+- `OpenBranchListAsync(string?)` - Open the branch picker at a message
 
 ## ExecutePromptAsync
 
@@ -192,22 +202,38 @@ Execute prompts based on application context:
 
 Update streaming response content progressively (see [streaming.md](streaming.md) for detailed examples).
 
+```csharp
+Task UpdateResponseAsync(string response, List<IResponseBlock> blocks = null, ResponseDetails responseDetails = null)
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `response` | `string` | — | The full accumulated response, including all chunks received so far. Append each chunk yourself before calling the method. |
+| `blocks` | `List<IResponseBlock>` | `null` | Optional blocks (for example `ThinkingBlock`) rendered with the response. |
+| `responseDetails` | `ResponseDetails` | `null` | Optional usage, timing and cited sources reported by the host. Values are stored as non-estimated. |
+
 ### Basic Update
+
+Keep the accumulated text in a field and pass all of it on each update:
 
 ```csharp
 @code {
     private SfAIAssistView? assistView;
+    private string accumulated = string.Empty;
 
     private async Task OnPromptRequested(AssistViewPromptRequestedEventArgs args)
     {
-        args.Response = "<div>Starting response...";
-        
-        // Update response incrementally
+        accumulated = "<div>Starting response...";
+        args.Response = accumulated;
+
+        // Append each chunk, then send the full text so far
         await Task.Delay(500);
-        await assistView!.UpdateResponseAsync(" Adding more content...");
-        
+        accumulated += " Adding more content...";
+        await assistView!.UpdateResponseAsync(accumulated);
+
         await Task.Delay(500);
-        await assistView.UpdateResponseAsync(" Final content.</div>");
+        accumulated += " Final content.</div>";
+        await assistView.UpdateResponseAsync(accumulated, responseDetails: new ResponseDetails { /* usage, timing, sources */ });
     }
 }
 ```
@@ -342,7 +368,7 @@ Refresh UI after adding multiple items:
 
 ## ScrollToBottomAsync
 
-Scroll the conversation to the bottom programmatically.
+Scroll the conversation to the bottom programmatically. The method has no effect while auto-scroll is paused because the user scrolled up; clicking the scroll-to-bottom button resumes auto-scroll. Auto-scroll is not rendered when `EnableScrollToBottom` is `false`.
 
 ### Basic Scroll
 
@@ -434,6 +460,82 @@ Automatically scroll when new messages arrive:
         {
             await assistView.ScrollToBottomAsync();
         }
+    }
+}
+```
+
+## SelectConversationAsync
+
+Open a saved conversation by its `Id`. An unknown or already active identifier is ignored. The method saves the current conversation and raises `ConversationChanged` with the action `selected`. Setting `ActiveConversationId` in code does not open a conversation.
+
+```csharp
+@code {
+    private SfAIAssistView? assistView;
+
+    private async Task OpenReleaseNotes()
+    {
+        await assistView!.SelectConversationAsync("chat-2");
+    }
+}
+```
+
+## DeleteAllConversationsAsync
+
+Remove every saved conversation. The method raises `ConversationsCleared` and then starts a new empty conversation. Clearing `ConversationHistory` directly does not raise this event.
+
+```csharp
+@code {
+    private SfAIAssistView? assistView;
+
+    private async Task DeleteAll()
+    {
+        await assistView!.DeleteAllConversationsAsync();
+    }
+}
+```
+
+## ForkConversationAsync
+
+Create a new conversation up to the given message identifier, or up to the latest message when none is passed. It returns the new conversation `Id`, or `null` when the branch cannot be created (for example while a response is streaming). The method raises `ConversationForked`.
+
+```csharp
+@code {
+    private SfAIAssistView? assistView;
+
+    private async Task Fork()
+    {
+        string? newId = await assistView!.ForkConversationAsync();
+    }
+}
+```
+
+## GetBranches
+
+Get the selectable response branches of the active conversation as a list of `AssistViewBranchInfo`. The list is empty when the conversation has no prompts. `AssistViewBranchInfo` has `LastPromptId`, `Prompt`, `Preview`, `Length`, `UpdatedAt` and `Active` properties.
+
+```csharp
+@code {
+    private SfAIAssistView? assistView;
+
+    private void CountBranches()
+    {
+        List<AssistViewBranchInfo> branches = assistView!.GetBranches();
+        Console.WriteLine($"Branches: {branches.Count}");
+    }
+}
+```
+
+## OpenBranchListAsync
+
+Open the branch picker for the given message identifier. When no identifier is passed, the latest message is used.
+
+```csharp
+@code {
+    private SfAIAssistView? assistView;
+
+    private async Task OpenBranches()
+    {
+        await assistView!.OpenBranchListAsync();
     }
 }
 ```

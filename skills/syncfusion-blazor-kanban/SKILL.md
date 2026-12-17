@@ -1,6 +1,6 @@
 ---
 name: syncfusion-blazor-kanban
-description: Implement Syncfusion Blazor Kanban board component (SfKanban) for card-based workflow management. Use this when building Kanban boards, task management UIs with swimlanes, or drag-and-drop column workflows in Blazor applications. This skill covers data binding, column and card configuration, swimlane organization, drag-and-drop interactions, dialog editing, sorting, WIP validation, accessibility, localization, and responsive mode.
+description: Implement Syncfusion Blazor Kanban board component (SfKanban) for card-based workflow management. Use this when building Kanban boards, task management UIs with swimlanes, or drag-and-drop column workflows in Blazor applications. This skill covers data binding, column and card configuration, column customization, column drag and drop, column resizing, column scrolling, swimlane organization, drag-and-drop interactions, dialog editing, card and column sorting, WIP validation, accessibility, localization, and responsive mode.
 metadata:
   component: Kanban
   platform: blazor
@@ -19,6 +19,10 @@ Use this skill when:
 - Implementing task/card management with column-based workflows
 - Adding swimlane grouping to organize cards by assignee or category
 - Enabling drag-and-drop card movement between columns
+- Letting users reorder, resize, or sort columns
+- Setting per-column behavior such as read-only, editing, deleting, width, or CSS class
+- Scrolling each column independently on a board with many cards
+- Using key fields that are not strings, such as `int`, `enum`, `bool`, or `DateTime`
 - Configuring WIP (Work-In-Progress) validation limits
 - Customizing card appearance with templates
 - Binding Kanban to local or remote data sources
@@ -94,13 +98,13 @@ builder.Services.AddSyncfusionBlazor();
 |-------|---------------|
 | Getting started (WebAssembly/Server/Web App) | [getting-started.md](references/getting-started.md) |
 | Data binding (local, remote, ExpandoObject, Observable) | [data-binding.md](references/data-binding.md) |
-| Column configuration | [columns.md](references/columns.md) |
+| Column configuration, non-string key values, and column customization | [columns.md](references/columns.md) |
 | Card customization | [cards.md](references/cards.md) |
-| Drag and drop (internal & external) | [drag-and-drop.md](references/drag-and-drop.md) |
+| Drag and drop (cards, column reordering, internal & external) | [drag-and-drop.md](references/drag-and-drop.md) |
 | Swimlane grouping | [swimlane.md](references/swimlane.md) |
 | Card editing dialog | [dialog.md](references/dialog.md) |
 | Events reference | [events.md](references/events.md) |
-| Card sorting | [sort.md](references/sort.md) |
+| Card and column sorting | [sort.md](references/sort.md) |
 | Workflow restrictions | [workflow.md](references/workflow.md) |
 | WIP validation (MinCount/MaxCount) | [validation.md](references/validation.md) |
 | Styling and CSS classes | [style.md](references/style.md) |
@@ -108,7 +112,7 @@ builder.Services.AddSyncfusionBlazor();
 | Localization and RTL | [localization.md](references/localization.md) |
 | Tooltips | [tooltip.md](references/tooltip.md) |
 | Responsive mode | [responsive-mode.md](references/responsive-mode.md) |
-| Height and width dimensions | [dimensions.md](references/dimensions.md) |
+| Height, width, column resizing, and column scrolling | [dimensions.md](references/dimensions.md) |
 
 ## Common Patterns
 
@@ -153,13 +157,52 @@ builder.Services.AddSyncfusionBlazor();
 </SfKanban>
 ```
 
+### Kanban with Column Reordering, Resizing, and Sorting
+
+```razor
+<SfKanban TValue="TasksModel" KeyField="Status" DataSource="Tasks"
+          AllowColumnDragAndDrop="true" AllowResizing="true" AllowSorting="true">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="Open" KeyField="@(new List<string>() {"Open"})"></KanbanColumn>
+        <KanbanColumn HeaderText="Review" KeyField="@(new List<string>() {"Review"})"
+                      AllowEditing="false" AllowDeleting="false" Width="250px" CssClass="review-column"></KanbanColumn>
+        <KanbanColumn HeaderText="Done" KeyField="@(new List<string>() {"Close"})" ReadOnly="true"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanCardSettings HeaderField="Id" ContentField="Summary"></KanbanCardSettings>
+    <KanbanSortSettings Fields="@SortFields"></KanbanSortSettings>
+</SfKanban>
+
+@code {
+    public List<KanbanSortModel> SortFields = new List<KanbanSortModel>()
+    {
+        new KanbanSortModel { Field = "Priority", Label = "Priority" },
+    };
+}
+```
+
 ## Key Properties Reference
 
 | Property | Component | Description |
 |----------|-----------|-------------|
 | `KeyField` | `SfKanban` | Maps the data field that determines which column a card belongs to |
 | `DataSource` | `SfKanban` | Binds local or remote data to the Kanban |
-| `AllowDragAndDrop` | `SfKanban` | Enables/disables drag-and-drop (default: true) |
+| `AllowDragAndDrop` | `SfKanban` | Enables/disables card drag-and-drop (default: true) |
+| `AllowColumnDragAndDrop` | `SfKanban` | Enables column reordering by header drag (default: false) |
+| `AllowResizing` | `SfKanban` | Enables column resizing (default: false) |
+| `AllowSorting` | `SfKanban` | Enables card sorting within columns (default: false) |
+| `AllowColumnScroll` | `SfKanban` | Gives each column its own vertical scroll area; not used with swimlanes (default: false) |
+| `AutoFit` | `SfKanban` | Sizes all columns to their content (default: false) |
+| `Fields` | `KanbanSortSettings` | `List<KanbanSortModel>` of fields users can sort by in each column |
+| `AllowColumnDragAndDrop` | `KanbanColumn` | Lets this column be reordered (default: true) |
+| `AllowResizing` | `KanbanColumn` | Lets this column be resized (default: true) |
+| `AllowSorting` | `KanbanColumn` | Lets cards in this column be sorted (default: true) |
+| `AllowEditing` | `KanbanColumn` | Stops the edit dialog for cards in this column when false (default: true) |
+| `AllowDeleting` | `KanbanColumn` | Stops cards in this column from being deleted when false (default: true) |
+| `ReadOnly` | `KanbanColumn` | Blocks drag, drop, edit, and delete for cards in this column (default: false) |
+| `Width`, `MinWidth`, `MaxWidth` | `KanbanColumn` | Column width as CSS lengths; `Width` is ignored when `AutoFit` is true |
+| `AutoFit` | `KanbanColumn` | Sizes this column to its content (default: false) |
+| `ClipMode` | `KanbanColumn` | `Clip` (default) or `Ellipsis`; Ellipsis applies only when `AutoFit` is false |
+| `CssClass`, `CustomAttributes` | `KanbanColumn` | CSS classes and HTML attributes for the column |
 | `EnableTooltip` | `SfKanban` | Shows card details on hover |
 | `EnableRtl` | `SfKanban` | Enables right-to-left layout |
 | `HeaderField` | `KanbanCardSettings` | Maps the unique ID field for card headers |

@@ -1,4 +1,4 @@
-﻿# Work and Effort Tracking
+# Work and Effort Tracking
 
 ## Table of Contents
 - [When to Read](#when-to-read)
@@ -66,6 +66,8 @@ Default: `TaskType.FixedUnit`
 | `WorkUnit.Hour` | Work displayed as hours (e.g. 40h) — default |
 | `WorkUnit.Day` | Work displayed as days (e.g. 5d) |
 | `WorkUnit.Minute` | Work displayed as minutes (e.g. 2400min) |
+| `WorkUnit.Week` | Work displayed as weeks (e.g. 2w) |
+| `WorkUnit.Month` | Work displayed as months (e.g. 1mon) |
 
 ```razor
 <SfGantt DataSource="@TaskCollection"
@@ -84,7 +86,6 @@ Map the `Work` and `TaskType` fields in `GanttTaskFields`:
 <GanttTaskFields Id="TaskID" Name="TaskName"
                  StartDate="StartDate" Duration="Duration"
                  Progress="Progress" ParentID="ParentID"
-                 ResourceInfo="Resources"
                  Work="Work"
                  TaskType="TaskType" />
 ```
@@ -102,14 +103,6 @@ public class TaskData
     public int? ParentID { get; set; }
     public double Work { get; set; }
     public string TaskType { get; set; }         // "FixedDuration", "FixedWork", or "FixedUnit"
-    public List<ResourceInfo> Resources { get; set; }
-}
-
-public class ResourceInfo
-{
-    public int ResourceId { get; set; }
-    public string ResourceName { get; set; }
-    public double Unit { get; set; }  // 0–100 percentage
 }
 ```
 
@@ -127,8 +120,7 @@ The task spans a fixed calendar period. Work adjusts when resources change.
 new TaskData
 {
     TaskID = 2, TaskName = "Design", Duration = "5",
-    TaskType = "FixedDuration",
-    Resources = new() { new ResourceInfo { ResourceId = 1, Unit = 100 } }
+    TaskType = "FixedDuration"
     // Work = 5 days × 8h × 100% = 40h (auto-calculated)
 }
 ```
@@ -143,8 +135,7 @@ The total effort is locked. Duration adjusts when resources are added/removed.
 new TaskData
 {
     TaskID = 3, TaskName = "Development", Work = 80,
-    TaskType = "FixedWork",
-    Resources = new() { new ResourceInfo { ResourceId = 1, Unit = 100 } }
+    TaskType = "FixedWork"
     // Duration = 80h ÷ (8h/day × 100%) = 10 days (auto-calculated)
 }
 ```
@@ -159,8 +150,7 @@ Resource allocation percentage is fixed. Work recalculates when duration changes
 new TaskData
 {
     TaskID = 4, TaskName = "Testing", Duration = "4",
-    TaskType = "FixedUnit",
-    Resources = new() { new ResourceInfo { ResourceId = 2, Unit = 50 } }
+    TaskType = "FixedUnit"
     // Work = 4 days × 8h × 50% = 16h (auto-calculated)
 }
 ```
@@ -209,14 +199,10 @@ When resources are added, edited, or removed via the edit dialog or programmatic
     <GanttTaskFields Id="TaskID" Name="TaskName"
                      StartDate="StartDate" Duration="Duration"
                      Progress="Progress" ParentID="ParentID"
-                     ResourceInfo="Resources"
                      Work="Work"
                      TaskType="TaskType" />
 
-    <GanttResourceFields Id="ResourceId" Name="ResourceName"
-                         Unit="Unit" TResources="ResourceInfo" />
-
-    <GanttResources DataSource="@ResourceCollection" TValue="TaskData" TResources="ResourceInfo" />
+    <GanttResource DataSource="@ResourceCollection" TValue="TaskData" TResources="ResourceInfo" />
 
     <GanttColumns>
         <GanttColumn Field="TaskID" Width="50" />
@@ -241,22 +227,19 @@ When resources are added, edited, or removed via the edit dialog or programmatic
         {
             TaskID = 2, TaskName = "Design (Fixed Duration)", Duration = "5",
             Progress = 80, ParentID = 1, StartDate = new DateTime(2024, 04, 01),
-            TaskType = "FixedDuration",
-            Resources = new() { new ResourceInfo { ResourceId = 1, Unit = 100 } }
+            TaskType = "FixedDuration"
         },
         new TaskData
         {
             TaskID = 3, TaskName = "Build (Fixed Work)", Work = 80,
             Progress = 30, ParentID = 1, StartDate = new DateTime(2024, 04, 08),
-            TaskType = "FixedWork",
-            Resources = new() { new ResourceInfo { ResourceId = 2, Unit = 100 } }
+            TaskType = "FixedWork"
         },
         new TaskData
         {
             TaskID = 4, TaskName = "Testing (Fixed Unit)", Duration = "4",
             Progress = 0, ParentID = 1, StartDate = new DateTime(2024, 04, 22),
-            TaskType = "FixedUnit",
-            Resources = new() { new ResourceInfo { ResourceId = 1, Unit = 50 } }
+            TaskType = "FixedUnit"
         }
     };
 
@@ -276,7 +259,6 @@ When resources are added, edited, or removed via the edit dialog or programmatic
         public int? ParentID { get; set; }
         public double Work { get; set; }
         public string TaskType { get; set; }
-        public List<ResourceInfo> Resources { get; set; }
     }
 
     public class ResourceInfo
@@ -315,3 +297,5 @@ When resources are added, edited, or removed via the edit dialog or programmatic
 **Solution**: Add a `GanttEditDialogField Type="DialogFieldType.General"` — the TaskType field appears within the General tab.
 
 ---
+
+See also: [advanced-scheduling.md](advanced-scheduling.md) for `HoursPerDay`, `DaysPerWeek` and `DaysPerMonth` conversion settings.

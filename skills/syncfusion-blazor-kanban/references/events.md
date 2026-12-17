@@ -18,6 +18,9 @@ Kanban provides events to intercept and customize behavior at key interaction po
 - [DragStart and DragStop](#dragstart-and-dragstop)
 - [QueryCellInfo](#querycellinfo)
 - [SwimlaneSorting](#swimlanesorting)
+- [Column Drag Events](#column-drag-events)
+- [Column Resize Events](#column-resize-events)
+- [Column Sort Events](#column-sort-events)
 - [All Events Reference](#all-events-reference)
 
 ## Registering Events
@@ -306,6 +309,51 @@ Fires before swimlane rows are rendered/sorted. Use to manage or customize swiml
 }
 ```
 
+## Column Drag Events
+
+Column reordering fires three events. Enable reordering with `AllowColumnDragAndDrop` on `SfKanban` (see [drag-and-drop.md](drag-and-drop.md)).
+
+- **`ColumnDragStart`** (`ColumnDragStartEventArgs`): fires when a column drag begins. Gives `Column` and `Index`.
+- **`ColumnDropping`** (`ColumnDroppingEventArgs`): fires before the drop. Set `Cancel` to `true` to keep the column in place. Gives `PreviousIndex`, `CurrentIndex`, `FromColumn`, and `ToColumn`. It does not fire for `ReorderColumnAsync` or `ReorderColumnsAsync`.
+- **`ColumnDropped`** (`ColumnDroppedEventArgs`): fires after the drop. Gives `PreviousIndex`, `CurrentIndex`, `FromColumn`, and `ToColumn`.
+
+```cshtml
+<SfKanban TValue="TasksModel" KeyField="Status" DataSource="@Tasks" AllowColumnDragAndDrop="true">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="To Do" KeyField="@(new List<string>() { "Open" })"></KanbanColumn>
+        <KanbanColumn HeaderText="Done" KeyField="@(new List<string>() { "Close" })"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanEvents TValue="TasksModel" ColumnDropping="OnColumnDropping"></KanbanEvents>
+</SfKanban>
+
+@code {
+    private void OnColumnDropping(ColumnDroppingEventArgs args)
+    {
+        // Keep the first column in place.
+        if (args.CurrentIndex == 0)
+        {
+            args.Cancel = true;
+        }
+    }
+}
+```
+
+## Column Resize Events
+
+- **`Resizing`** (`ColumnResizingEventArgs`): fires before a new width is applied. Set `Cancel` to `true` to keep the old width. Gives `ColumnKey`, `PreviousWidth`, and `Width` (the requested width).
+- **`Resized`** (`ColumnResizedEventArgs`): fires after the resize. Gives `ColumnKey`, `PreviousWidth`, and `Width` (the applied width).
+
+Both events are registered on `KanbanEvents` as `Resizing` and `Resized`. A complete example is in [dimensions.md](dimensions.md).
+
+## Column Sort Events
+
+- **`ColumnSorting`** (`ColumnSortingEventArgs`): fires before a column sort. Set `Cancel` to `true` to skip the sort. Gives `Column`, `Field`, and `Direction`.
+- **`ColumnSorted`** (`ColumnSortedEventArgs`): fires after a column sort. Gives `Column`, `Field`, and `Direction`.
+
+```cshtml
+<KanbanEvents TValue="TasksModel" ColumnSorting="OnColumnSorting" ColumnSorted="OnColumnSorted"></KanbanEvents>
+```
+
 ## All Events Reference
 
 | Event | EventCallback Type | Cancellable | Description |
@@ -325,3 +373,10 @@ Fires before swimlane rows are rendered/sorted. Use to manage or customize swiml
 | `DragStop` | `EventCallback<DragEventArgs<TValue>>` | Yes | Fires when a card drag operation ends |
 | `QueryCellInfo` | `EventCallback<QueryCellInfoEventArgs<TValue>>` | Yes | Fires before each column cell is rendered |
 | `SwimlaneSorting` | `EventCallback<SwimlaneSortEventArgs>` | No | Fires before swimlane rows are sorted/rendered |
+| `ColumnDragStart` | `EventCallback<ColumnDragStartEventArgs>` | No | Fires when a column drag begins |
+| `ColumnDropping` | `EventCallback<ColumnDroppingEventArgs>` | Yes | Fires before a dragged column is dropped |
+| `ColumnDropped` | `EventCallback<ColumnDroppedEventArgs>` | No | Fires after a column is dropped |
+| `Resizing` | `EventCallback<ColumnResizingEventArgs>` | Yes | Fires before a column width is applied |
+| `Resized` | `EventCallback<ColumnResizedEventArgs>` | No | Fires after a column resize |
+| `ColumnSorting` | `EventCallback<ColumnSortingEventArgs>` | Yes | Fires before a column is sorted |
+| `ColumnSorted` | `EventCallback<ColumnSortedEventArgs>` | No | Fires after a column is sorted |

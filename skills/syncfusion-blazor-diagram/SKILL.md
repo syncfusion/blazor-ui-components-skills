@@ -1,6 +1,6 @@
 ---
 name: syncfusion-blazor-diagram
-description: Build and troubleshoot Syncfusion Blazor diagrams using SfDiagramComponent. Trigger for flowcharts, org charts, mind maps, BPMN, UML sequence, swimlanes, symbol palettes, nodes/connectors/ports/annotations, layouts, data binding, serialization (load/save), export/print, and collaborative editing questions. Provide Blazor + Syncfusion setup steps, configuration patterns, and sample snippets.
+description: Build and troubleshoot Syncfusion Blazor diagrams using SfDiagramComponent. Trigger for flowcharts, org charts, mind maps, BPMN, UML sequence, Entity Relationship (ER) diagram,  Virtualization, swimlanes, symbol palettes, nodes/connectors/ports/annotations, layouts, data binding, serialization (load/save), export/print, and collaborative editing questions. Provide Blazor + Syncfusion setup steps, configuration patterns, and sample snippets.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -27,6 +27,8 @@ Use this skill when you need to:
 - Enable collaborative real-time editing
 - Add UML sequence diagrams
 - Handle diagram events, annotations, and ports
+- Build Entity Relationship (ER) diagrams with entities, fields, keys, constraints, and Crow's Foot relationships
+- Render large diagrams efficiently with virtualization (DiagramConstraints.Virtualization)
 
 ## Important: API Verification Required
  
@@ -86,9 +88,10 @@ Use this skill when you need to:
 | Real-time collaboration | [references/collaborative-editing.md](references/collaborative-editing.md) |
 | Context menu, tooltips, rulers, localization | [references/advanced-features.md](references/advanced-features.md) |
 | Miniature overview / bird's-eye navigation | [references/overview-component.md](references/overview-component.md) |
-
+| ER diagrams (entities, fields, relationships) | [references/er-entities.md](references/er-entities.md) and [references/er-relationships.md](references/er-relationships.md) |
+| Large diagrams / virtualization | [references/virtualization.md](references/virtualization.md) |
 ---
-
+    
 ## Documentation and Navigation Guide
 
 ### Getting Started
@@ -306,6 +309,18 @@ nodes.Add(new Node
 - Message types (synchronous, asynchronous, return, create, destroy)
 - UML interaction shapes and connectors
 - `await UpdateFromModelAsync()` — refresh diagram after programmatic model changes
+
+### ER Diagram
+📄 **Read:** [references/er-entities.md](references/er-entities.md) and [references/er-relationships.md](references/er-relationships.md)
+- ER diagram setup
+- Entities and Fields
+- Relationships
+
+### Virtualization
+📄 **Read:** [references/virtualization.md](references/virtualization.md)
+- Virtualization setup
+- Enabling virtualization for large diagrams
+- Virtualization constraints: `DiagramConstraints.Virtualization`
 
 ### UML Class Diagram
 📄 **Read:** [references/uml-class-diagram.md](references/uml-class-diagram.md)
@@ -613,6 +628,10 @@ nodes.Add(new Node
 > // ✅ Correct
 > new BasicShape { Shape = NodeBasicShapes.Rectangle }
 > ```
+
+#### Virtualization
+
+> **Setting Constraints to `DiagramConstraints.Virtualization` alone drops the default behavior; combine it with `DiagramConstraints.Default`.
 
 #### DiagramThickness Constructor
 

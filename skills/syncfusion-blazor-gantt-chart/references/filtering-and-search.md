@@ -20,7 +20,7 @@ The Syncfusion Blazor Gantt Chart component provides powerful filtering capabili
 
 ### Filtering Properties
 - `AllowFiltering` - Enables filtering functionality
-- `GanttFilterSettings.Type` - Filter type: `Menu` or `Excel`
+- `GanttFilterSettings.FilterType` - Filter type: `Menu` or `Excel`
 - `GanttFilterSettings.HierarchyMode` - Controls hierarchical filtering behavior
 - `GanttFilterSettings.Columns` - Initial filter conditions using `PredicateModel`
 - `GanttFilterSettings.Operators` - Custom filter operators per column
@@ -98,14 +98,14 @@ Enable filtering by setting `AllowFiltering="true"`:
 
 The Gantt Chart supports two filter UI types:
 
-| Type | Description | Use Case |
+| FilterType | Description | Use Case |
 |------|-------------|----------|
 | `Menu` | Column header dropdown with filter options | Simple, single-column filtering |
 | `Excel` | Excel-like filter panel with advanced criteria | Complex multi-column filters with AND/OR logic |
 
 ```razor
 <SfGantt AllowFiltering="true">
-    <GanttFilterSettings Type="FilterType.Excel" />
+    <GanttFilterSettings FilterType="FilterType.Excel" />
 </SfGantt>
 ```
 
@@ -281,9 +281,9 @@ Set different filter types for individual columns:
 <SfGantt AllowFiltering="true">
     <GanttColumns>
         <GanttColumn Field="TaskID" HeaderText="Task ID" 
-                     FilterSettings="@(new FilterSettings { Type = Syncfusion.Blazor.Grids.FilterType.Menu })" />
+                     FilterSettings="@(new FilterSettings { FilterType = Syncfusion.Blazor.Grids.FilterType.Menu })" />
         <GanttColumn Field="TaskName" HeaderText="Task Name" 
-                     FilterSettings="@(new FilterSettings { Type = Syncfusion.Blazor.Grids.FilterType.Excel })" />
+                     FilterSettings="@(new FilterSettings { FilterType = Syncfusion.Blazor.Grids.FilterType.Excel })" />
     </GanttColumns>
 </SfGantt>
 ```

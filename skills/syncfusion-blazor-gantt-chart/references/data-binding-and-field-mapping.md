@@ -131,7 +131,7 @@ The `GanttTaskFields` component maps data properties to Gantt Chart features.
 | Notes | `Notes` | Task description/notes | string |
 | BaselineStartDate | `BaselineStartDate` | Planned start date | DateTime |
 | BaselineEndDate | `BaselineEndDate` | Planned end date | DateTime |
-| Resource Info | `ResourceInfo` | Assigned resources | List<Resource> |
+Assigned resources | List<Resource> |
 | Work | `Work` | Effort in hours | double |
 | CSS Class | `CssClass` | Custom CSS for row | string |
 
@@ -149,7 +149,6 @@ The `GanttTaskFields` component maps data properties to Gantt Chart features.
     Notes="Description"
     BaselineStartDate="PlannedStart"
     BaselineEndDate="PlannedEnd"
-    ResourceInfo="Resources"
     Work="EstimatedHours"
     CssClass="RowStyle">
 </GanttTaskFields>

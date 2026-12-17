@@ -61,6 +61,7 @@ Use `UpdateResponseAsync` to progressively update the response content:
 
 @code {
     private SfAIAssistView? assistView;
+    private string accumulated = "<div>Thinking";
 
     private async Task OnPromptRequested(AssistViewPromptRequestedEventArgs args)
     {
@@ -81,7 +82,8 @@ Use `UpdateResponseAsync` to progressively update the response content:
     {
         if (assistView != null)
         {
-            await assistView.UpdateResponseAsync(content);
+            accumulated += content;
+            await assistView.UpdateResponseAsync(accumulated);
         }
     }
 }
@@ -103,11 +105,13 @@ Simulate typing effect:
         
         // Initialize with empty response
         args.Response = "<div></div>";
+        var accumulated = args.Response;
         
         // Stream each character
         foreach (char c in fullResponse)
         {
-            await assistView!.UpdateResponseAsync(c.ToString());
+            accumulated += c.ToString();
+            await assistView!.UpdateResponseAsync(accumulated);
             await Task.Delay(50); // Delay between characters
         }
     }
@@ -129,13 +133,17 @@ Stream content word by word:
         
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         foreach (var word in words)
         {
-            await assistView!.UpdateResponseAsync($" {word}");
+            accumulated += $" {word}";
+            await assistView!.UpdateResponseAsync(accumulated);
             await Task.Delay(100); // Delay between words
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 }
 ```
@@ -152,6 +160,8 @@ Stream content in larger chunks:
     {
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         var chunks = new[]
         {
             "<h3>Introduction</h3><p>AI streaming provides real-time feedback.</p>",
@@ -161,11 +171,13 @@ Stream content in larger chunks:
         
         foreach (var chunk in chunks)
         {
-            await assistView!.UpdateResponseAsync(chunk);
+            accumulated += chunk;
+            await assistView!.UpdateResponseAsync(accumulated);
             await Task.Delay(800); // Delay between chunks
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 }
 ```
@@ -185,6 +197,8 @@ Stream responses from a server endpoint:
     {
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         try
         {
             // Call streaming endpoint
@@ -198,17 +212,20 @@ Stream responses from a server endpoint:
             {
                 if (!string.IsNullOrWhiteSpace(line))
                 {
-                    await assistView!.UpdateResponseAsync(line);
+                    accumulated += line;
+                    await assistView!.UpdateResponseAsync(accumulated);
                     await Task.Delay(50);
                 }
             }
         }
         catch (Exception ex)
         {
-            await assistView!.UpdateResponseAsync($"<div class='error'>Error: {ex.Message}</div>");
+            accumulated += $"<div class='error'>Error: {ex.Message}</div>";
+            await assistView!.UpdateResponseAsync(accumulated);
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 }
 ```
@@ -238,6 +255,7 @@ Handle the stop button click using the `ResponseStopped` event:
     private SfAIAssistView? assistView;
     private CancellationTokenSource? streamingCts;
     private string statusMessage = "";
+    private string accumulatedResponse = "";
 
     private async Task OnPromptRequested(AssistViewPromptRequestedEventArgs args)
     {
@@ -245,6 +263,7 @@ Handle the stop button click using the `ResponseStopped` event:
         streamingCts = new CancellationTokenSource();
         
         args.Response = "<div>";
+        accumulatedResponse = args.Response;
         statusMessage = "Streaming response...";
         
         try
@@ -253,11 +272,13 @@ Handle the stop button click using the `ResponseStopped` event:
         }
         catch (OperationCanceledException)
         {
-            await assistView!.UpdateResponseAsync("<div class='text-warning'>Response stopped by user</div>");
+            accumulatedResponse += "<div class='text-warning'>Response stopped by user</div>";
+            await assistView!.UpdateResponseAsync(accumulatedResponse);
             statusMessage = "Streaming stopped";
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulatedResponse += "</div>";
+        await assistView!.UpdateResponseAsync(accumulatedResponse);
     }
 
     private async Task StreamResponseWithCancellation(CancellationToken cancellationToken)
@@ -275,7 +296,8 @@ Handle the stop button click using the `ResponseStopped` event:
         {
             cancellationToken.ThrowIfCancellationRequested();
             
-            await assistView!.UpdateResponseAsync($" {sentence}");
+            accumulatedResponse += $" {sentence}";
+            await assistView!.UpdateResponseAsync(accumulatedResponse);
             await Task.Delay(1000, cancellationToken);
         }
     }
@@ -309,6 +331,8 @@ Handle the stop button click using the `ResponseStopped` event:
     {
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         var requestBody = new
         {
             model = "gpt-3.5-turbo",
@@ -346,12 +370,14 @@ Handle the stop button click using the `ResponseStopped` event:
                 
                 if (!string.IsNullOrEmpty(content))
                 {
-                    await assistView!.UpdateResponseAsync(content);
+                    accumulated += content;
+                    await assistView!.UpdateResponseAsync(accumulated);
                 }
             }
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 
     private string ExtractContentFromJSON(string json)
@@ -386,6 +412,8 @@ Handle the stop button click using the `ResponseStopped` event:
     {
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         var url = $"{azureEndpoint}/openai/deployments/{deploymentName}/chat/completions?api-version=2024-02-15-preview";
         
         var requestBody = new
@@ -421,12 +449,14 @@ Handle the stop button click using the `ResponseStopped` event:
                 var content = ExtractContentFromJSON(line.Substring(6));
                 if (!string.IsNullOrEmpty(content))
                 {
-                    await assistView!.UpdateResponseAsync(content);
+                    accumulated += content;
+                    await assistView!.UpdateResponseAsync(accumulated);
                 }
             }
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 }
 ```
@@ -445,6 +475,8 @@ Handle the stop button click using the `ResponseStopped` event:
     {
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         var requestBody = new
         {
             model = "llama2",
@@ -476,7 +508,8 @@ Handle the stop button click using the `ResponseStopped` event:
                     
                     if (!string.IsNullOrEmpty(response_text))
                     {
-                        await assistView!.UpdateResponseAsync(response_text);
+                        accumulated += response_text;
+                        await assistView!.UpdateResponseAsync(accumulated);
                     }
                     
                     // Check if done
@@ -492,7 +525,8 @@ Handle the stop button click using the `ResponseStopped` event:
             }
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 }
 ```
@@ -574,24 +608,30 @@ Catch and display streaming errors:
     {
         args.Response = "<div>";
         
+        var accumulated = args.Response;
+
         try
         {
             await StreamResponse();
         }
         catch (HttpRequestException ex)
         {
-            await assistView!.UpdateResponseAsync($"<div class='alert alert-danger'>Network error: {ex.Message}</div>");
+            accumulated += $"<div class='alert alert-danger'>Network error: {ex.Message}</div>";
+            await assistView!.UpdateResponseAsync(accumulated);
         }
         catch (TaskCanceledException)
         {
-            await assistView!.UpdateResponseAsync("<div class='alert alert-warning'>Request timed out</div>");
+            accumulated += "<div class='alert alert-warning'>Request timed out</div>";
+            await assistView!.UpdateResponseAsync(accumulated);
         }
         catch (Exception ex)
         {
-            await assistView!.UpdateResponseAsync($"<div class='alert alert-danger'>Error: {ex.Message}</div>");
+            accumulated += $"<div class='alert alert-danger'>Error: {ex.Message}</div>";
+            await assistView!.UpdateResponseAsync(accumulated);
         }
         
-        await assistView!.UpdateResponseAsync("</div>");
+        accumulated += "</div>";
+        await assistView!.UpdateResponseAsync(accumulated);
     }
 }
 ```
@@ -616,7 +656,6 @@ Don't update too frequently to avoid performance issues:
             if (DateTime.Now - lastUpdate > updateInterval)
             {
                 await assistView!.UpdateResponseAsync(buffer.ToString());
-                buffer.Clear();
                 lastUpdate = DateTime.Now;
             }
         }
@@ -659,12 +698,14 @@ Simulate slow connections during development:
     private async Task SimulateSlowStreaming()
     {
         var chunks = new[] { "First", "Second", "Third", "Fourth" };
+        var accumulated = string.Empty;
         
         foreach (var chunk in chunks)
         {
             // Simulate network delay
             await Task.Delay(Random.Shared.Next(200, 800));
-            await assistView!.UpdateResponseAsync($" {chunk}");
+            accumulated += $" {chunk}";
+            await assistView!.UpdateResponseAsync(accumulated);
         }
     }
 }

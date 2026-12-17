@@ -1,6 +1,6 @@
 ---
 name: syncfusion-blazor-gantt-chart
-description: Implements Syncfusion Blazor Gantt for project scheduling. Covers SfGantt, GanttTaskFields, GanttColumns, GanttEditSettings, taskbar editing, dependencies, resources, timeline, critical path, baselines, and Excel/PDF export. Applicable for Blazor Gantt charts, task scheduling, WBS, and Syncfusion.Blazor.Gantt integration.
+description: Implements Syncfusion Blazor Gantt for project scheduling. Covers SfGantt, GanttTaskFields, GanttColumns, GanttEditSettings, taskbar editing, dependencies, task constraints (TaskConstraintType, ConstraintType, ConstraintDate), resources, timeline (ViewStartDate/ViewEndDate, ShowWeekend, WeekStartDay), critical path, baselines, event markers (Day, Label, CssClass, Top), and Excel/PDF/CSV export (including ExportToPdfStreamAsync, ExportToExcelStreamAsync, ExportToCsvStreamAsync). Also covers infinite timeline scrolling (EnableInfiniteTimelineScroll), serial numbers (EnableSerialNumber), dependency retrieval (GetRowTaskModel, Dependencies), aggregate columns (GanttAggregates, GanttAggregateColumn, FooterTemplate) and advanced scheduling (HoursPerDay, DaysPerWeek, DaysPerMonth). Applicable for Blazor Gantt charts, task scheduling, WBS, and Syncfusion.Blazor.Gantt integration.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -17,10 +17,18 @@ Use this skill when the user needs to:
 - **Enable interactive timeline editing** through drag-and-drop taskbars, resize operations, and dependency linking
 - **Manage project resources** including personnel allocation, workload tracking, and overallocation detection
 - **Configure complex timelines** with custom zoom levels, working hours, holidays, time zones, and duration units
-- **Export project data** to Excel, CSV, or PDF formats with customizable layouts and styling
+- **Bound the visible timeline** with `ViewStartDate` / `ViewEndDate` and toggle weekend visibility with `ShowWeekend` (both via `GanttTimelineSettings`)
+- **Anchor tasks to fixed dates** using `TaskConstraintType` (`MustStartOn`, `StartNoEarlierThan`, `FinishNoLaterThan`, etc.) and `ConstraintDate`
+- **Mark multiple events** on the same date with `GanttEventMarker.Top` for label vertical alignment
+- **Export project data** to Excel, CSV, or PDF using `ExportToPdfStreamAsync`, `ExportToExcelStreamAsync`, and `ExportToCsvStreamAsync` for in-memory `MemoryStream` processing (database, cloud storage, web API, email)
 - **Handle remote data** through Entity Framework, Dapper, custom adaptors, or REST API connections
 - **Implement critical path analysis** for identifying tasks that impact project completion dates
 - **Create resource views** showing task allocation and utilization across team members and equipment
+- **Scroll the timeline endlessly** with EnableInfiniteTimelineScroll
+- **Show automatic row numbers** with EnableSerialNumber
+- **Read task predecessors and successors** with GetRowTaskModel and Dependencies
+- **Show footer summaries** with GanttAggregates (Sum, Average, Count, Min, Max, TrueCount, FalseCount, Custom)
+- **Customize duration and work conversions** with HoursPerDay, DaysPerWeek and DaysPerMonth
 
 This skill provides comprehensive guidance for the `SfGantt<TValue>` component, covering all aspects from basic setup through advanced features like split tasks, baseline tracking, and custom PDF exports.
 
@@ -28,7 +36,7 @@ This skill provides comprehensive guidance for the `SfGantt<TValue>` component, 
 
 ## Documentation and Navigation Guide
 
-This skill is organized into 14 major sections. Each section contains focused reference files covering specific features. Use this navigation guide to identify which reference to read based on the user's needs.
+This skill is organized into 13 major sections. Each section contains focused reference files covering specific features. Use this navigation guide to identify which reference to read based on the user's needs.
 
 ---
 
@@ -94,6 +102,14 @@ This skill is organized into 14 major sections. Each section contains focused re
 - Dependency string format (e.g., `3FS`, `5SS+2d`)
 - Circular dependency detection
 - Auto-scheduling interaction with dependency changes
+- Reading predecessors and successors with GetRowTaskModel(...).Dependencies
+
+📄 **Read:** [references/task-constraints-and-scheduling.md](references/task-constraints-and-scheduling.md)
+- `TaskConstraintType` enum — `AsSoonAsPossible`, `AsLateAsPossible`, `MustStartOn`, `MustFinishOn`, `StartNoEarlierThan`, `StartNoLaterThan`, `FinishNoEarlierThan`, `FinishNoLaterThan`
+- `ConstraintType` and `ConstraintDate` field mapping via `GanttTaskFields`
+- Editing support: cell, dialog (`GanttEditDialogFields` / `GanttAddDialogFields`), taskbar
+- `OnTaskConstraint` event with `GanttTaskConstraintEventArgs.IsRespectConstraint` for custom conflict handling
+- Constraint interaction with dependencies (`EnablePredecessorValidation`, `AutoUpdatePredecessorOffset`), project start date, and working-time calendars
 
 📄 **Read:** [references/critical-path-and-analysis.md](references/critical-path-and-analysis.md)
 - EnableCriticalPath — highlights critical tasks in red automatically
@@ -120,9 +136,12 @@ This skill is organized into 14 major sections. Each section contains focused re
 📄 **Read:** [references/timeline-configuration.md](references/timeline-configuration.md)
 - Single-tier vs dual-tier timeline layouts
 - GanttTimelineSettings, GanttTopTierSettings, GanttBottomTierSettings
-- TimelineViewMode units: Hour, Day, Week, Month, Year
+- TimelineViewMode units: Hour, Day, Week, Month, HalfYear, Quarter, Year
 - TimelineUnitSize — controls cell width / density
 - Format strings for tier labels
+- `ViewStartDate` / `ViewEndDate` to bound the visible chart window
+- `ShowWeekend="false"` to hide non-working days (both via `GanttTimelineSettings`)
+- `WeekStartDay` to control which day starts the week
 - ProjectStartDate / ProjectEndDate for visible date range
 
 📄 **Read:** [references/zooming-and-view-control.md](references/zooming-and-view-control.md)
@@ -142,8 +161,22 @@ This skill is organized into 14 major sections. Each section contains focused re
 - Work field mapping in GanttTaskFields.Work
 - Task types: FixedDuration, FixedWork, FixedUnit
 - Work = Duration × WorkingHoursPerDay × (Unit / 100)
+- See [references/advanced-scheduling.md](references/advanced-scheduling.md) for HoursPerDay, DaysPerWeek and DaysPerMonth conversion settings
 - Resource allocation units affect work calculation
-- WorkUnit property (Hour, Day, Minute)
+- WorkUnit property (Hour, Day, Minute, Week, Month)
+
+📄 **Read:** [references/infinite-timeline-scrolling.md](references/infinite-timeline-scrolling.md)
+
+**When to read:** Endless timeline scrolling
+- EnableInfiniteTimelineScroll on SfGantt
+- Forward extension by scrollbar or forward arrow; backward extension by backward arrow only
+- Project dates are not modified
+
+📄 **Read:** [references/advanced-scheduling.md](references/advanced-scheduling.md)
+
+**When to read:** Duration and work unit conversions
+- HoursPerDay, DaysPerWeek, DaysPerMonth
+- DaysPerWeek affects conversions only; use WorkWeek for working days
 
 ---
 
@@ -194,13 +227,13 @@ This skill is organized into 14 major sections. Each section contains focused re
 📄 **Read:** [references/taskbar-and-templates.md](references/taskbar-and-templates.md)
 - GanttTemplates.TaskbarTemplate — custom RenderFragment for taskbar content
 - GanttTooltipSettings.TaskbarTemplate — custom tooltip content
-- ShowBaseline / BaselineColor / BaselineStart / BaselineEnd — planned vs actual comparison
+- RenderBaseline / BaselineColor / BaselineStart / BaselineEnd — planned vs actual comparison
 - TaskbarHeight / RowHeight — size control
 - Performance note: combine complex templates with EnableVirtualization
 
 📄 **Read:** [references/markers-and-labels.md](references/markers-and-labels.md)
-- GanttEventMarkers / GanttEventMarker — vertical timeline lines with Date, Text, CssClass
-- GanttLabelSettings — LeftLabel, RightLabel, TopLabel with field name or template
+- GanttEventMarkers / GanttEventMarker — vertical timeline lines with `Day`, `Label`, `CssClass`, and `Top` (vertical alignment for marker labels when multiple event markers are rendered on the same date)
+- GanttLabelSettings — LeftLabel, RightLabel, TaskLabel with field name or template
 - Data markers via TaskbarTemplate — conditional icons based on task properties
 - Limit markers to essential dates to avoid timeline clutter
 
@@ -248,6 +281,19 @@ This skill is organized into 14 major sections. Each section contains focused re
 - Per-column EditType — DefaultEdit, NumericEdit, DatePickerEdit, DateTimePickerEdit, BooleanEdit, DropDownEdit
 - Note: validation not supported for Resource column
 
+📄 **Read:** [references/serial-number-column.md](references/serial-number-column.md)
+
+**When to read:** Automatic row numbers
+- EnableSerialNumber with a SerialNumber column
+- Renumbers on expand/collapse, add/delete, row drag-and-drop, refresh
+
+📄 **Read:** [references/aggregate-columns.md](references/aggregate-columns.md)
+
+**When to read:** Footer summaries
+- GanttAggregates > GanttAggregate > GanttAggregateColumns > GanttAggregateColumn
+- Types: Sum, Average, Count, Min, Max, TrueCount, FalseCount, Custom
+- ColumnName, Format, FooterTemplate
+
 ---
 
 ### 9. Rows and Selection
@@ -273,7 +319,7 @@ This skill is organized into 14 major sections. Each section contains focused re
 **When to read:** User interactions, filtering, sorting, searching
 
 📄 **Read:** [references/filtering-and-search.md](references/filtering-and-search.md)
-- FilterSettings (Type: Menu, Excel)
+- FilterSettings (FilterType: Menu, Excel)
 - FilterHierarchyMode (Parent, Child, Both, None)
 - Search functionality (SearchSettings)
 - Column-level filtering
@@ -286,7 +332,7 @@ This skill is organized into 14 major sections. Each section contains focused re
 
 📄 **Read:** [references/context-menu-and-toolbar.md](references/context-menu-and-toolbar.md)
 - Toolbar built-in items (18 items) and custom items with Align support
-- Mixed built-in + custom toolbar using List\<Object\>
+- Mixed built-in + custom toolbar using List\<object\>
 - Enable/disable toolbar items dynamically via EnableItems method
 - Context menu — EnableContextMenu, built-in items, custom items, sub-menus
 - Disable context menu for specific columns via ContextMenuOpen event
@@ -330,6 +376,7 @@ This skill is organized into 14 major sections. Each section contains focused re
 - Header and footer customization
 - Page size and styling in PDF
 - Template-based PDF export
+- Export PDF as `MemoryStream` using `ExportToPdfStreamAsync(enableMultiPage)`
 
 📄 **Read:** [references/excel-export.md](references/excel-export.md)
 - ExcelExport() method
@@ -337,6 +384,7 @@ This skill is organized into 14 major sections. Each section contains focused re
 - Column formatting in Excel
 - Hierarchical data export
 - Custom cell styling
+- Export Excel/CSV as `MemoryStream` using `ExportToExcelStreamAsync` / `ExportToCsvStreamAsync`
 
 ---
 
@@ -354,7 +402,7 @@ This skill is organized into 14 major sections. Each section contains focused re
 📄 **Read:** [references/api-settings-classes.md](references/api-settings-classes.md)
 - GanttEditSettings (AllowAdding, AllowEditing, AllowDeleting, Mode)
 - GanttSelectionSettings (Mode, Type, CellSelectionMode)
-- GanttFilterSettings (Type, HierarchyMode)
+- GanttFilterSettings (FilterType, HierarchyMode)
 - GanttSortSettings and GanttSearchSettings
 - GanttTimelineSettings and GanttSplitterSettings
 
@@ -367,7 +415,7 @@ This skill is organized into 14 major sections. Each section contains focused re
 📄 **Read:** [references/api-enums-and-types.md](references/api-enums-and-types.md)
 - EditMode (Auto, Dialog, Taskbar)
 - DependencyType (FS, SF, FF, SS)
-- DurationUnit (Day, Hour, Minute)
+- DurationUnit (Day, Hour, Minute, Week, Month)
 - FilterType, ViewType, GridLine enums
 - Other enum types
 ---
@@ -450,7 +498,7 @@ This skill is organized into 14 major sections. Each section contains focused re
          EnableCriticalPath="true">
     <GanttTaskFields Id="TaskId" Name="TaskName" StartDate="StartDate" 
                      EndDate="EndDate" Duration="Duration" 
-                     ResourceInfo="Resources" Work="Work">
+                    Work="Work">
     </GanttTaskFields>
     <GanttResource DataSource="@ResourceCollection" 
                    Id="ResourceId" 
@@ -509,6 +557,12 @@ This skill is organized into 14 major sections. Each section contains focused re
 - **Height/Width**: Component dimensions
 - **Toolbar**: Built-in actions (Add, Edit, Delete, Search, Export)
 - **GanttEditSettings**: CRUD permissions and edit mode
+- **EnableInfiniteTimelineScroll**: Extends the visible timeline on navigation
+- **EnableSerialNumber**: Shows sequential row numbers in the `SerialNumber` column
+- **HoursPerDay**: Hours in a working day (double) for duration and work conversions
+- **DaysPerWeek**: Day count (int) for week-based conversions only; use WorkWeek for working days
+- **DaysPerMonth**: Day count (int) for month-based conversions
+- **Aggregates**: Footer summaries via GanttAggregates
 
 ### Timeline Configuration
 
@@ -541,6 +595,83 @@ This skill is organized into 14 major sections. Each section contains focused re
 3. **Resource Planning**: Resource view, overallocation detection, work-based scheduling
 4. **Sprint Planning**: Timeline zooming, milestone tracking, progress indicators
 5. **Manufacturing Timeline**: Multi-level hierarchy, dependency validation, PDF export
+
+---
+## Important Notes and Best Practices
+
+### ⚠️ Understanding Type Conflicts vs. Legitimate Dependencies
+
+**Critical Distinction:** Gantt uses types from two categories:
+
+#### 1️⃣ **Legitimate Dependencies** (Required - From Dependent Packages)
+These types are **intentionally shared** and MUST be imported from their respective packages:
+
+```razor
+@using Syncfusion.Blazor.Gantt
+@using Syncfusion.Blazor.Data          @* Required for data binding *@
+@using Syncfusion.Blazor.Navigations   @* Required for toolbar events *@
+```
+
+**Correct Shared Types:**
+- ✅ `ClickEventArgs` - From `Syncfusion.Blazor.Navigations` (for toolbar events)
+- ✅ `Adaptors` - From `Syncfusion.Blazor.Data` (UrlAdaptor, ODataAdaptor, etc.)
+- ✅ `SfDataManager` - From `Syncfusion.Blazor.Data` (for remote data)
+- ✅ `DataManagerRequest` - From `Syncfusion.Blazor.Data` (custom adaptor)
+- ✅ `Query` - From `Syncfusion.Blazor.Data` (data queries)
+
+**These are NOT conflicts - they are required dependencies that Gantt was designed to use.**
+
+#### 2️⃣ **Conflicting Types** (Avoid - From Other Component Packages)
+These types have **duplicate names** across components and cause ambiguity:
+
+```razor
+@using Syncfusion.Blazor.Gantt
+@* ❌ DO NOT import these - they conflict with Gantt types: *@
+@* @using Syncfusion.Blazor.Grids *@
+@* @using Syncfusion.Blazor.TreeGrid *@
+@* @using Syncfusion.Blazor.Schedule *@
+```
+
+**Commonly Conflicting Types:**
+- `EditMode` - Exists in Grid, TreeGrid, Scheduler → Use `Syncfusion.Blazor.Gantt.EditMode`
+- `SelectionMode` - Exists in Grid, TreeGrid, Calendar → Use `Syncfusion.Blazor.Gantt.SelectionMode`
+- `SelectionType` - Exists in Grid, TreeGrid → Use `Syncfusion.Blazor.Gantt.SelectionType`
+- `FilterType` - Exists in Grid, TreeGrid → Use `Syncfusion.Blazor.Gantt.FilterType`
+- `SortDirection` - Exists in Grid, TreeGrid → Use `Syncfusion.Blazor.Gantt.SortDirection`
+- `GridLine` - Exists in Grid, TreeGrid → Use `Syncfusion.Blazor.Gantt.GridLine`
+
+**Safe Pattern - Fully Qualified Names for Conflicting Types:**
+```razor
+@using Syncfusion.Blazor.Gantt
+@using Syncfusion.Blazor.Data          @* ✅ OK - Legitimate dependency *@
+@using Syncfusion.Blazor.Navigations   @* ✅ OK - Legitimate dependency *@
+
+<GanttEditSettings Mode="Syncfusion.Blazor.Gantt.EditMode.Dialog">
+</GanttEditSettings>
+
+<GanttSelectionSettings Mode="Syncfusion.Blazor.Gantt.SelectionMode.Row"
+                        Type="Syncfusion.Blazor.Gantt.SelectionType.Multiple">
+</GanttSelectionSettings>
+
+<GanttEvents TValue="TaskData" OnToolbarClick="ToolbarClickHandler"></GanttEvents>
+
+@code {
+    private void ToolbarClickHandler(ClickEventArgs args)  @* ✅ From Navigations - correct *@
+    {
+        // Handle toolbar click
+    }
+}
+```
+
+**⚠️ Component Isolation Rule:**
+- **DO use shared infrastructure types** from Data and Navigations packages (by design)
+- **DO NOT mix other component types** in Gantt implementations:
+  - ❌ `SfGrid`, `GridColumn`, `GridEditSettings` from Grid
+  - ❌ `SfTreeGrid`, `TreeGridColumn` from TreeGrid  
+  - ❌ `SfSchedule`, `ScheduleEvent` from Scheduler
+  - ❌ `SfCalendar`, `CalendarView` from Calendars
+- **ALWAYS use Gantt-specific types**: `SfGantt`, `GanttColumn`, `GanttEditSettings`, `GanttTaskFields`, etc.
+- **ALWAYS use Gantt-specific event args**: `GanttActionEventArgs<TValue>`, `TaskbarEditedEventArgs<TValue>`, etc.
 
 ---
 

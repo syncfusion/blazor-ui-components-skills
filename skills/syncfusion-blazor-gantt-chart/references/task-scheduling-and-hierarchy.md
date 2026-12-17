@@ -139,6 +139,8 @@ Control what unit the `Duration` field values represent using `DurationUnit`:
 | `DurationUnit.Day` | Days (default) | 4 working days |
 | `DurationUnit.Hour` | Hours | 4 working hours |
 | `DurationUnit.Minute` | Minutes | 4 minutes |
+| `DurationUnit.Week` | Weeks | 4 weeks |
+| `DurationUnit.Month` | Months | 4 months |
 
 > The `Duration` field on the data model can be `string`, `int`, or `double`. String format like `"4days"`, `"4hrs"` is also supported for mixed unit display.
 

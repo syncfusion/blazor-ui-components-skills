@@ -7,6 +7,9 @@ Control the width and height of the Kanban component using the `Width` and `Heig
 - [Auto Dimensions](#auto-dimensions)
 - [Pixel Dimensions](#pixel-dimensions)
 - [Percentage Dimensions](#percentage-dimensions)
+- [Column Width and AutoFit](#column-width-and-autofit)
+- [Column Resizing](#column-resizing)
+- [Column Scrolling](#column-scrolling)
 
 ## Auto Dimensions
 
@@ -82,6 +85,79 @@ Set dimensions as a percentage of the parent container:
 ```
 
 > When using percentage `Height`, ensure the parent container has a defined height. Without a parent height, `100%` may resolve to `0`.
+
+## Column Width and AutoFit
+
+Set a width on each column with `Width`. Use `MinWidth` and `MaxWidth` to limit the width. Any CSS length works, such as `200px` or `25%`.
+
+`AutoFit` sizes a column to its content. Set it on `SfKanban` to apply it to every column, or on a single `KanbanColumn`. When `AutoFit` is `true`, `Width` is ignored, and `MinWidth` and `MaxWidth` still bound the calculated width.
+
+```cshtml
+<SfKanban TValue="TasksModel" KeyField="Status" DataSource="Tasks">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="Open" KeyField="@(new List<string>() {"Open"})"
+                      Width="250px" MinWidth="200px" MaxWidth="400px"></KanbanColumn>
+        <KanbanColumn HeaderText="Review" KeyField="@(new List<string>() {"Review"})"
+                      AutoFit="true"></KanbanColumn>
+        <KanbanColumn HeaderText="Done" KeyField="@(new List<string>() {"Close"})"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanCardSettings HeaderField="Id" ContentField="Summary"></KanbanCardSettings>
+</SfKanban>
+```
+
+## Column Resizing
+
+Users resize a column by dragging its edge. Turn on resizing for the board with `AllowResizing` on `SfKanban`. The board default is `false`. Each column has its own `AllowResizing` setting, which defaults to `true`. A column can be resized only when both settings allow it. Only visible, expanded columns can be resized.
+
+```cshtml
+@using Syncfusion.Blazor.Kanban
+
+<SfKanban TValue="TasksModel" KeyField="Status" DataSource="Tasks" AllowResizing="true">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="Open" KeyField="@(new List<string>() {"Open"})"></KanbanColumn>
+        <KanbanColumn HeaderText="Review" KeyField="@(new List<string>() {"Review"})"></KanbanColumn>
+        <KanbanColumn HeaderText="Locked" KeyField="@(new List<string>() {"Close"})" AllowResizing="false"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanCardSettings HeaderField="Id" ContentField="Summary"></KanbanCardSettings>
+    <KanbanEvents TValue="TasksModel" Resizing="OnResizing" Resized="OnResized"></KanbanEvents>
+</SfKanban>
+
+@code {
+    private void OnResizing(ColumnResizingEventArgs args)
+    {
+        // Cancel a resize that makes the column too narrow.
+        if (args.Width < 150)
+        {
+            args.Cancel = true;
+        }
+    }
+
+    private void OnResized(ColumnResizedEventArgs args)
+    {
+        // args.ColumnKey, args.PreviousWidth, args.Width
+    }
+}
+```
+
+- `Resizing` (`ColumnResizingEventArgs`) fires before the new width is applied. Set `Cancel` to `true` to keep the old width. It also gives `ColumnKey`, `PreviousWidth`, and the requested `Width`.
+- `Resized` (`ColumnResizedEventArgs`) fires after the resize. It gives `ColumnKey`, `PreviousWidth`, and the applied `Width`.
+- For a column with several key values, `ColumnKey` is the comma-separated list of those values.
+
+## Column Scrolling
+
+Set `AllowColumnScroll="true"` on `SfKanban` to give each column its own vertical scroll area. The column headers stay fixed while the cards in each column scroll. Scrolling one column does not move the others. The feature has no effect when swimlanes are enabled. Swimlanes use their own scrolling.
+
+```cshtml
+<SfKanban TValue="TasksModel" KeyField="Status" DataSource="Tasks"
+          AllowColumnScroll="true" Width="100%" Height="600px">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="Open" KeyField="@(new List<string>() {"Open"})"></KanbanColumn>
+        <KanbanColumn HeaderText="In Progress" KeyField="@(new List<string>() {"InProgress"})"></KanbanColumn>
+        <KanbanColumn HeaderText="Done" KeyField="@(new List<string>() {"Close"})"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanCardSettings HeaderField="Id" ContentField="Summary"></KanbanCardSettings>
+</SfKanban>
+```
 
 ## Dimensions Properties Reference
 

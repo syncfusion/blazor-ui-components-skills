@@ -128,15 +128,15 @@ To enable the built-in Text-to-Speech functionality, add the `e-assist-audio` ic
 
 ## Configuring Speech Settings
 
-You can use the `TextToSpeechSettings` tag to customize the speech synthesis behavior using the following available properties:
+You can use the `AssistViewTextToSpeech` tag to customize the speech synthesis behavior using the following available properties:
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `Language` | string | Language code for speech synthesis (e.g., "en-US") |
-| `SpeechPitch` | float | Pitch level for speech (0.1 to 2.0, default: 1) |
-| `SpeechRate` | float | Rate of speech (0.1 to 2.0, default: 1) |
-| `Volume` | float | Volume level for speech (0 to 1, default: 1) |
-| `Voice` | string | Voice selection for speech synthesis |
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `Language` | string | `en-US` | Language code for speech synthesis (e.g., "en-US") |
+| `SpeechPitch` | double | `1` | Pitch level for speech (0.1 to 2.0) |
+| `SpeechRate` | double | `1` | Rate of speech (0.1 to 2.0) |
+| `Volume` | double | `1` | Volume level for speech (0 to 1) |
+| `Voice` | string | empty | Voice selection for speech synthesis |
 
 ### Example with Custom Speech Settings
 
@@ -151,8 +151,8 @@ You can use the `TextToSpeechSettings` tag to customize the speech synthesis beh
             <ResponseToolbarItem IconCss="e-icons e-assist-like" Tooltip="Like"></ResponseToolbarItem>
             <ResponseToolbarItem IconCss="e-icons e-assist-dislike" Tooltip="Need Improvement"></ResponseToolbarItem>
         </ResponseToolbar>
-        <AIAssistViewTextToSpeechSettings Language="en-US" SpeechPitch="1" SpeechRate="1" Volume="1">
-        </AIAssistViewTextToSpeechSettings>
+        <AssistViewTextToSpeech Language="en-US" SpeechPitch="1" SpeechRate="1" Volume="1">
+        </AssistViewTextToSpeech>
     </SfAIAssistView>
 </div>
 

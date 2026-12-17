@@ -1,8 +1,8 @@
-﻿# PDF Export
+# PDF Export
 
 ## Table of Contents
 - [Overview](#overview)
-- [When to Read](#when-to-read) - [Key Properties and Features](#key-properties-and-features) - [Basic PDF Export](#basic-pdf-export) - [Customize File Name](#customize-file-name) - [Page Orientation](#page-orientation) - [Page Size](#page-size) - [Multi-Page PDF Export](#multi-page-pdf-export) - [Themes](#themes) - [Headers and Footers](#headers-and-footers) - [Export Selected Rows](#export-selected-rows) - [Export Specific Columns](#export-specific-columns) - [Include/Exclude Hidden Columns](#includeexclude-hidden-columns) - [Export Events](#export-events) - [Customize Cell Appearance](#customize-cell-appearance) - [Export with Blob Object](#export-with-blob-object) - [Export Multiple Gantt Charts](#export-multiple-gantt-charts) - [Best Practices](#best-practices) - [Common Scenarios](#common-scenarios) - [Troubleshooting](#troubleshooting) - [Limitations](#limitations)
+- [When to Read](#when-to-read) - [Key Properties and Features](#key-properties-and-features) - [Basic PDF Export](#basic-pdf-export) - [Customize File Name](#customize-file-name) - [Page Orientation](#page-orientation) - [Page Size](#page-size) - [Multi-Page PDF Export](#multi-page-pdf-export) - [Themes](#themes) - [Headers and Footers](#headers-and-footers) - [Export Selected Rows](#export-selected-rows) - [Export Specific Columns](#export-specific-columns) - [Include/Exclude Hidden Columns](#includeexclude-hidden-columns) - [Export Events](#export-events) - [Customize Cell Appearance](#customize-cell-appearance) - [Export with Blob Object](#export-with-blob-object) - [Export Gantt Chart to a PDF MemoryStream](#export-gantt-chart-to-a-pdf-memorystream) - [Export Multiple Gantt Charts](#export-multiple-gantt-charts) - [Best Practices](#best-practices) - [Common Scenarios](#common-scenarios) - [Troubleshooting](#troubleshooting) - [Limitations](#limitations)
 
 ---
 
@@ -497,8 +497,94 @@ public async Task ExportToBlob()
 {
     GanttPdfExportProperties exportProperties = new GanttPdfExportProperties();
     exportProperties.ReturnType = ExportType.Blob;
-    
+
     await Gantt.ExportToPdfAsync(exportProperties);
+}
+```
+
+## Export Gantt Chart to a PDF MemoryStream
+
+The [`ExportToPdfStreamAsync`](https://help.syncfusion.com/cr/blazor/Syncfusion.Blazor.Gantt.SfGantt-1.html#Syncfusion_Blazor_Gantt_SfGantt_1_ExportToPdfStreamAsync_Syncfusion_Blazor_Gantt_GanttPdfExportProperties_System_Boolean_) method exports PDF documents directly to a `MemoryStream`. Instead of automatically downloading the exported PDF document, the generated content is returned as a `MemoryStream` for storage, transmission, or programmatic processing.
+
+This feature supports scenarios that require the exported PDF document to be stored in a database, uploaded to cloud storage, sent as an email attachment, returned through a web API, or processed further before delivery.
+
+The following example demonstrates how to export the Gantt Chart as a PDF memory stream.
+
+```razor
+@using Syncfusion.Blazor.Gantt
+@using Syncfusion.Blazor.Navigations
+@using System.IO
+
+<SfGantt @ref="GanttInstance"
+         DataSource="@TaskCollection"
+         Height="450px" Width="100%"
+         AllowPdfExport="true"
+         Toolbar="ToolbarItems">
+
+    <GanttEvents TValue="TaskData"
+                 OnToolbarClick="ToolbarClickHandler">
+    </GanttEvents>
+
+    <GanttTaskFields Id="TaskId"
+                     Name="TaskName"
+                     StartDate="StartDate"
+                     EndDate="EndDate"
+                     Duration="Duration"
+                     Progress="Progress"
+                     ParentID="ParentId">
+    </GanttTaskFields>
+
+</SfGantt>
+
+@code {
+
+    private SfGantt<TaskData>? GanttInstance;
+
+    public List<TaskData> TaskCollection { get; set; } = new();
+
+    private List<object> ToolbarItems = new()
+    {
+        new ItemModel() { Text = "PDF Stream", Id = "PdfStream" }
+    };
+
+    protected override void OnInitialized()
+    {
+        TaskCollection = GetTaskCollection();
+    }
+
+    private async Task ToolbarClickHandler(ClickEventArgs args)
+    {
+        if (args.Item.Id == "PdfStream" && GanttInstance != null)
+        {
+            MemoryStream pdfStream = await GanttInstance.ExportToPdfStreamAsync(enableMultiPage: true);
+        }
+    }
+
+    public class TaskData
+    {
+        public int TaskId { get; set; }
+        public string? TaskName { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string? Duration { get; set; }
+        public int Progress { get; set; }
+        public int? ParentId { get; set; }
+    }
+
+    public static List<TaskData> GetTaskCollection()
+    {
+        return new List<TaskData>()
+        {
+            new TaskData() { TaskId = 1, TaskName = "Project initiation", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 08) },
+            new TaskData() { TaskId = 2, TaskName = "Identify Site location", StartDate = new DateTime(2026, 01, 05), Duration = "0", Progress = 30, ParentId = 1 },
+            new TaskData() { TaskId = 3, TaskName = "Perform soil test", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 08), Progress = 40, ParentId = 1 },
+            new TaskData() { TaskId = 4, TaskName = "Soil test approval", StartDate = new DateTime(2026, 01, 05), Duration = "0", Progress = 30, ParentId = 1 },
+            new TaskData() { TaskId = 5, TaskName = "Project estimation", StartDate = new DateTime(2026, 01, 05), EndDate = new DateTime(2026, 01, 10) },
+            new TaskData() { TaskId = 6, TaskName = "Develop floor plan for estimation", StartDate = new DateTime(2026, 01, 07), EndDate = new DateTime(2026, 01, 09), Progress = 30, ParentId = 5 },
+            new TaskData() { TaskId = 7, TaskName = "List materials", StartDate = new DateTime(2026, 01, 07), EndDate = new DateTime(2026, 01, 09), Progress = 40, ParentId = 5 },
+            new TaskData() { TaskId = 8, TaskName = "Estimation approval", StartDate = new DateTime(2026, 01, 07), Duration = "0", Progress = 30, ParentId = 5 }
+        };
+    }
 }
 ```
 

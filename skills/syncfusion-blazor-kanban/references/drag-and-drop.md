@@ -8,6 +8,7 @@ The Kanban component supports dragging cards between columns, swimlanes, and acr
 - [Drag and Drop across Swimlanes](#drag-and-drop-across-swimlanes)
 - [Kanban-to-Kanban Transfer](#kanban-to-kanban)
 - [Kanban-to-Schedule Transfer](#kanban-to-schedule)
+- [Column Drag and Drop](#column-drag-and-drop)
 
 ## Drag and Drop
 
@@ -163,6 +164,33 @@ Drag cards from Kanban to a Schedule component and vice versa.
     }
 }
 ```
+
+## Column Drag and Drop
+
+Users reorder columns by dragging a column header. Column reordering is off by default. Turn it on with `AllowColumnDragAndDrop` on `SfKanban`. Each column also has an `AllowColumnDragAndDrop` setting, which defaults to `true`. A column moves only when both settings allow it. Set the column setting to `false` to keep that column from being moved.
+
+```cshtml
+@using Syncfusion.Blazor.Kanban
+
+<SfKanban TValue="TasksModel" KeyField="Status" DataSource="Tasks" AllowColumnDragAndDrop="true">
+    <KanbanColumns>
+        <KanbanColumn HeaderText="Open" KeyField="@(new List<string>() {"Open"})"></KanbanColumn>
+        <KanbanColumn HeaderText="In Progress" KeyField="@(new List<string>() {"InProgress"})"></KanbanColumn>
+        <KanbanColumn HeaderText="Done" KeyField="@(new List<string>() {"Close"})" AllowColumnDragAndDrop="false"></KanbanColumn>
+    </KanbanColumns>
+    <KanbanCardSettings HeaderField="Id" ContentField="Summary"></KanbanCardSettings>
+</SfKanban>
+```
+
+In this example, users can move "Open" and "In Progress", but "Done" stays in its position.
+
+Column reordering uses these events on `KanbanEvents`:
+
+- `ColumnDragStart` (`ColumnDragStartEventArgs`): fires when a column drag begins. Gives `Column` and `Index`.
+- `ColumnDropping` (`ColumnDroppingEventArgs`): fires before the column is dropped. Set `Cancel` to `true` to keep the column in its original position. This event does not fire for the programmatic reorder methods.
+- `ColumnDropped` (`ColumnDroppedEventArgs`): fires after the column is dropped. Gives `PreviousIndex`, `CurrentIndex`, `FromColumn`, and `ToColumn`.
+
+To move columns from code, call `ReorderColumnAsync(int fromIndex, int toIndex)` or `ReorderColumnsAsync(IEnumerable<int> fromIndexes, int toIndex)`. Both do nothing when `AllowColumnDragAndDrop` is `false` on `SfKanban`. An index outside the column range throws `ArgumentOutOfRangeException`. See [methods.md](methods.md).
 
 ## DragEventArgs Properties
 

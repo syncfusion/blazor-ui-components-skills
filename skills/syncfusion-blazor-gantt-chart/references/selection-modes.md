@@ -523,7 +523,7 @@ Enable keyboard shortcuts for selection:
 | **CTRL + Click** | Add/remove from selection |
 
 ```razor
-<SfGantt DataSource="@TaskCollection" AllowKeyboard="true">
+<SfGantt DataSource="@TaskCollection">
     <GanttTaskFields Id="TaskID" Name="TaskName" StartDate="StartDate" EndDate="EndDate" />
     <GanttSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Multiple" />
 </SfGantt>

@@ -16,7 +16,7 @@ The **SfAIAssistView** component is a specialized UI control for building AI-pow
 - **Prompt Management:** Input text, suggestions, placeholder text
 - **Response Handling:** Async processing, markdown rendering, streaming support
 - **Customization:** Avatar icons, styling, theme integration
-- **UX Features:** Scroll-to-bottom indicator, conversation history
+- **UX Features:** Smart auto-scroll with scroll-to-bottom indicator, conversation history, sources and citations, quote selected text, answer feedback, math equation rendering (KaTeX)
 - **Event Integration:** PromptRequested events for AI service callbacks
 
 ## Navigation Guide
@@ -34,6 +34,7 @@ The **SfAIAssistView** component is a specialized UI control for building AI-pow
 - Configuring prompt placeholder text
 - Managing prompt-response collections
 - Handling prompt events asynchronously
+- PromptChanged event for prompt text changes
 
 ### Prompt Suggestions
 📄 **Read:** [references/prompt-suggestions.md](references/prompt-suggestions.md)
@@ -52,7 +53,7 @@ The **SfAIAssistView** component is a specialized UI control for building AI-pow
 ### Advanced Features
 📄 **Read:** [references/advanced-features.md](references/advanced-features.md)
 - Markdown rendering in AI responses
-- Scroll-to-bottom navigation (EnableScrollToBottom)
+- Scroll-to-bottom navigation (EnableScrollToBottom) and smart auto-scroll behavior
 - Managing conversation history with Prompts collection
 - Common patterns and use cases
 
@@ -85,10 +86,21 @@ The **SfAIAssistView** component is a specialized UI control for building AI-pow
 📄 **Read:** [references/toolbars.md](references/toolbars.md)
 - Prompt toolbar customization
 - Response toolbar actions (copy, like, regenerate)
+- Answer feedback with `EnableFeedback`, like/dislike items, and `FeedbackReasons` / `FeedbackComment`
 - Regenerate responses with navigation and pre-loading
 - Footer toolbar configuration
 - Footer toolbar item alignment (`ItemAlign.Left` / `ItemAlign.Right`)
 - Custom toolbar items and templates
+- Toolbar item properties (`AssistViewToolbarItem`, and the prompt, response and footer item types that inherit it):
+  - `IconCss` (string) and `Text` (string)
+  - `Tooltip` (string)
+  - `Type` (`ItemType`, default `Button`: `Button`, `Separator`, `Spacer` or `Input`)
+  - `Align` (`ItemAlign`: `Left`, `Center` or `Right`; default `Right`)
+  - `Visible` (bool, default `true`) and `Disabled` (bool, default `false`)
+  - `TabIndex` (int, default `-1`; a positive value adds the item to Tab key navigation)
+  - `CssClass` (string, default empty) and `Template` (RenderFragment)
+- Toolbar `Width` (string, default `"auto"`) on `PromptToolbar` and `ResponseToolbar`
+- Footer `ToolbarPosition` on `AssistViewFooterToolbar` (`Bottom` default, or `Inline`)
 - Handling toolbar events
 
 ### Templates
@@ -103,7 +115,7 @@ The **SfAIAssistView** component is a specialized UI control for building AI-pow
 
 ### Speech Recognition and Synthesis
 📄 **Read:** [references/speech.md](references/speech.md)
-- TextToSpeechSettings for Text-to-Speech (TTS) configuration and speaker settings
+- AssistViewTextToSpeech for Text-to-Speech (TTS) configuration and speaker settings
 - Speech-to-Text (STT) voice input integration
 - Microphone access and audio input handling
 - Speech synthesis customization (pitch, rate, volume, language)
@@ -133,14 +145,43 @@ The **SfAIAssistView** component is a specialized UI control for building AI-pow
 - Adding structured `Stages` with `ThinkingStage`, `ThinkingStageStatus`, and inline `ThinkingContextItem` chips
 - Multi-step streaming pattern (append new thinking blocks as the model reasons)
 - Customizing stage rendering with the `ThinkingStageTemplate` tag
+- Customizing the whole block with the `ThinkingBlockTemplate` tag
 - Combining thinking blocks with text/tool blocks in a single response
+
+### Conversation History
+📄 **Read:** [references/conversation-history.md](references/conversation-history.md)
+- Enabling the history panel with ShowConversationHistory
+- Binding saved conversations with ConversationHistory and ActiveConversationId
+- AssistViewConversation properties and history events (ConversationChanged, ConversationSave, ConversationsCleared, ConversationForked)
+- SelectConversationAsync, DeleteAllConversationsAsync and ForkConversationAsync
+- Persisting conversations in ConversationSave
+
+### Sources and Citations
+📄 **Read:** [references/sources-and-citations.md](references/sources-and-citations.md)
+- Attaching sources to a prompt with AssistViewPrompt.Sources
+- AssistViewSource properties (Title, Url, Domain, Snippet, Index)
+- Citation chips for `[n]` markers and the Sources button
+- Showing or hiding citations with ShowCitations
+
+### Quote Selected Text
+📄 **Read:** [references/quote-selected-text.md](references/quote-selected-text.md)
+- Quoting selected response text with the quote button or Alt+Q
+- QuoteAdded event and QuoteAddedEventArgs properties
+- Reading the quote from AssistViewPromptRequestedEventArgs.Quote and AssistViewPrompt.Quote
+
+### Math Equations
+📄 **Read:** [references/math-equations.md](references/math-equations.md)
+- Rendering LaTeX math with KaTeX
+- Inline `$...$` and display `$$...$$` delimiters
+- Math response samples written as C# raw string literals
 
 ### Methods & Programmatic API
 📄 **Read:** [references/methods-api.md](references/methods-api.md)
-- ExecutePromptAsync for automated prompts
-- UpdateResponseAsync for streaming updates
+- ExecutePromptAsync(string Prompt) for automated prompts
+- UpdateResponseAsync(string response, List<IResponseBlock> blocks = null, ResponseDetails responseDetails = null) for streaming updates; `response` is the full accumulated text, not the new chunk
 - RefreshUIAsync for manual UI refresh
-- ScrollToBottomAsync for scroll control
+- ScrollToBottomAsync for scroll control (no effect while auto-scroll is paused)
+- SelectConversationAsync, DeleteAllConversationsAsync, ForkConversationAsync, GetBranches and OpenBranchListAsync
 - Automated workflows and batch processing
 
 ## Quick Start

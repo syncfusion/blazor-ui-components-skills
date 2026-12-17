@@ -143,8 +143,16 @@ The `EnableScrollToBottom` property shows or hides the scroll-to-bottom indicato
 
 - **User scrolls up:** Scroll-to-bottom button appears (if EnableScrollToBottom=true)
 - **User clicks button:** View smoothly scrolls to the latest message
-- **New message arrives:** Auto-scrolls to bottom if user is already there
 - **User manually scrolls down:** Button disappears
+
+### Smart Auto-Scroll
+
+While a response is streaming, the view follows the new content and keeps the latest text in view.
+
+- **User scrolls up:** auto-scroll pauses so the user can read earlier content.
+- **User clicks the scroll-to-bottom button:** the view scrolls to the latest response and auto-scroll resumes.
+- **EnableScrollToBottom="false":** neither auto-scroll nor the button is rendered.
+- **ScrollToBottomAsync while paused:** the call has no effect. See [ScrollToBottomAsync](methods-api.md#scrolltobottomasync).
 
 ## Conversation History Management
 
