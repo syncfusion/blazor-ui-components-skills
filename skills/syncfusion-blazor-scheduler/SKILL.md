@@ -1,6 +1,6 @@
 ---
 name: syncfusion-blazor-scheduler
-description: Implement Syncfusion Blazor Scheduler component for comprehensive appointment and event scheduling. Use this when building calendar interfaces, managing appointments with CRUD operations, implementing multiple view modes, setting up recurring events, or handling timezone-aware scheduling. This skill covers views (day, week, month, timeline, agenda), drag-and-drop functionality, resizing, resources, localization, data binding, state persistence, and advanced customization options for scheduling applications.
+description: Implement Syncfusion Blazor Scheduler component for comprehensive appointment and event scheduling. Use this when building calendar interfaces, managing appointments with CRUD operations, implementing multiple view modes, setting up recurring events, or handling timezone-aware scheduling. This skill covers views (day, week, month, timeline, agenda), drag-and-drop functionality, resizing, resources, localization, data binding, state persistence, current time indicator customization (ShowTimeIndicator and ScheduleCurrentTimeIndicatorSettings), and advanced customization options for scheduling applications.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -22,6 +22,7 @@ metadata:
 - Work with resources or grouping
 - Set up timezones or localization
 - Customize Scheduler appearance or behavior
+- Customize or hide the current time indicator line
 - Handle events and callbacks
 - Persist state or manage data binding
 - Enable accessibility features
@@ -41,6 +42,7 @@ The Syncfusion Blazor Scheduler is a comprehensive calendar component that allow
 - Support timezone-aware appointments with IANA timezone conversion
 - Customize appointment appearance with templates, EventRendered events, and CSS classes
 - Render pre and post-procedure buffer segments around appointments with `EnableBuffer` and `BufferTemplate`
+- Show or hide the current time indicator and set its time label, previous-date line and z-order with `ScheduleCurrentTimeIndicatorSettings`
 - Prevent or customize overlapping appointments (AllowOverlap property)
 - Configure blocking time slots and read-only appointments
 - Display interactive tooltips with custom templates
@@ -340,6 +342,15 @@ The Syncfusion Blazor Scheduler is a comprehensive calendar component that allow
 - Highlight color and styling
 - Business hours for resources
 - Non-working hour customization
+
+### Current Time Indicator
+📄 **Read:** [references/current-time-indicator.md](references/current-time-indicator.md)
+- Show or hide the indicator with `ShowTimeIndicator` on `SfSchedule`
+- Configure the indicator with `ScheduleCurrentTimeIndicatorSettings`
+- Hide the time label with `ShowTime`
+- Limit the line to the current date with `ShowPreviousDates` (Day, Week, WorkWeek views)
+- Draw the line behind appointments with `OnTop`
+- Supported views (Day, Week, WorkWeek, TimelineDay, TimelineWeek, TimelineWorkWeek)
 
 ### Timezones
 📄 **Read:** [references/timezone.md](references/timezone.md)
