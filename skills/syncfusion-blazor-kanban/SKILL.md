@@ -6,7 +6,7 @@ metadata:
   platform: blazor
   package: Syncfusion.Blazor.Kanban
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: data-visualization
 ---
 

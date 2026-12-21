@@ -3,7 +3,7 @@ name: syncfusion-blazor-form-renderer
 description: Comprehensive guide to implementing, configuring, and customizing Syncfusion Blazor Form Renderer forms from schemas. Use when building or troubleshooting Blazor forms, choosing supported field widgets, configuring field UI and templates, arranging panels, tables, tabs, and cards, binding dropdown, multiselect, and checkbox-group options to remote data, configuring grid data sources, conditional data, columns, expressions, validation, remote search, sorting, filters, and paging, adding built-in or custom validation, applying conditional rules, dependent dropdowns, dynamic min/max ranges, expression-driven values, or individual and grouped form actions.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion Blazor Form Renderer

@@ -13,7 +13,7 @@ description: >-
   asks for "a chart that shows hierarchy" or "a pie with rings".
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

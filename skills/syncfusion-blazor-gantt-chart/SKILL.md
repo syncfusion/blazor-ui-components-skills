@@ -3,7 +3,7 @@ name: syncfusion-blazor-gantt-chart
 description: Implements Syncfusion Blazor Gantt for project scheduling. Covers SfGantt, GanttTaskFields, GanttColumns, GanttEditSettings, taskbar editing, dependencies, task constraints (TaskConstraintType, ConstraintType, ConstraintDate), resources, timeline (ViewStartDate/ViewEndDate, ShowWeekend, WeekStartDay), critical path, baselines, event markers (Day, Label, CssClass, Top), and Excel/PDF/CSV export (including ExportToPdfStreamAsync, ExportToExcelStreamAsync, ExportToCsvStreamAsync). Also covers infinite timeline scrolling (EnableInfiniteTimelineScroll), serial numbers (EnableSerialNumber), dependency retrieval (GetRowTaskModel, Dependencies), aggregate columns (GanttAggregates, GanttAggregateColumn, FooterTemplate) and advanced scheduling (HoursPerDay, DaysPerWeek, DaysPerMonth). Applicable for Blazor Gantt charts, task scheduling, WBS, and Syncfusion.Blazor.Gantt integration.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Implementing Syncfusion Blazor Gantt Chart
